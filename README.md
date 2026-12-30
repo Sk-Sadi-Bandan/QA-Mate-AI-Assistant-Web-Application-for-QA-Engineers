@@ -4,7 +4,21 @@ QA Mate is an AI assistant web application for manual QA engineers. It writes te
 
 Developed by **Sheikh Sadi Bandan**.
 
+**Live app:** https://qa-mate-ai-assistant-web-applicatio.vercel.app
+
+Guests can open every feature page. A password is needed to use the features.
+
+To run your own copy, see [Installation](#installation-windows) or [Deployment on Vercel](#deployment-on-vercel).
+
 ## Features
+
+### Guest mode and password
+
+- Guests can open every module and switch between its tabs, but cannot type, upload, generate or download
+- Enter the password once to use all features. It is remembered in that browser for 7 days
+- **Lock app** in the sidebar returns to guest mode
+- All API routes check the password on the server, so they cannot be called directly without it
+- After 10 wrong passwords, a server instance blocks more attempts for 10 minutes
 
 ### Available now: Test Case Generator
 
@@ -101,9 +115,8 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 
 | Feature | What it will do |
 |---|---|
-| Login and dashboard | A separate account and overview for each user |
+| User accounts and dashboard | A separate account and overview for each user |
 | Free usage limit | Limit how much each user can use for free |
-| Deployment | Put the app online |
 
 ## API keys and services
 
@@ -113,6 +126,7 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 |---|---|---|
 | Google Gemini API | Test cases, checklists, bug reports, screenshot analysis, report summary, field test data, QA chat | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
 | Cloudflare Workers AI (Account ID and API token) | AI image generation | [Cloudflare dashboard](https://dash.cloudflare.com): https://dash.cloudflare.com |
+| Vercel (Hobby plan) | Hosting the live app | [Vercel](https://vercel.com): https://vercel.com |
 
 How to get the Gemini key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
 
@@ -132,7 +146,6 @@ Cloudflare gives a free daily allowance. When it is used up, image generation wo
 | Clerk | Login and signup | https://dashboard.clerk.com |
 | Neon (PostgreSQL) | Database | https://neon.com |
 | SSLCommerz Sandbox | Test payments | https://developer.sslcommerz.com/registration/ |
-| Vercel | Hosting | https://vercel.com |
 
 > Never commit or share your API keys. `.env.local` is listed in `.gitignore`, so it is not pushed to GitHub.
 
@@ -219,7 +232,10 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.8-flash
 CLOUDFLARE_ACCOUNT_ID=your_account_id_here
 CLOUDFLARE_API_TOKEN=your_token_here
+APP_PASSWORD=
 ```
+
+`APP_PASSWORD` is optional on your own computer. If it is empty, `npm run dev` asks for no password. It is required when you run `npm start` or deploy the app.
 
 Restart the app after changing this file.
 
@@ -230,6 +246,99 @@ npm run dev
 ```
 
 Open http://localhost:3000 in your browser. Press `Ctrl + C` in the terminal to stop the app.
+
+## Deployment on Vercel
+
+The app runs on Vercel's free Hobby plan, which is for personal, non-commercial use. No database or `vercel.json` file is needed.
+
+### 1. Push the latest code to GitHub
+
+```bash
+git status
+git add .
+git commit -m "Describe your change"
+git push origin main
+```
+
+Check that `.env.local` is **not** listed by `git status`. Your keys must never be pushed.
+
+### 2. Create a Vercel account
+
+1. Open https://vercel.com/signup
+2. Choose **Hobby** and then **Continue with GitHub**.
+3. Authorize Vercel, and verify your phone number if asked.
+
+### 3. Import the repository
+
+1. Open https://vercel.com/new
+2. Under **Import Git Repository**, click **GitHub** and allow access to this repository (**Only select repositories** is enough).
+3. Click **Import** beside the repository.
+
+Do not paste the repository URL into the box on that page. It opens the **Clone** page (`vercel.com/new/clone`), which makes a second copy of the repository, so your later pushes would not update the app.
+
+### 4. Configure the project
+
+| Setting | Value |
+|---|---|
+| Project Name | Lowercase letters, digits and `-` only, for example `qa-mate` |
+| Framework Preset | Next.js (detected automatically) |
+| Root Directory | Leave as it is |
+| Build and output settings | Leave as they are |
+
+Open **Environment Variables** and add:
+
+| Key | Value |
+|---|---|
+| `GEMINI_API_KEY` | Your Gemini API key |
+| `GEMINI_MODEL` | `gemini-3.8-flash` |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID |
+| `CLOUDFLARE_API_TOKEN` | Your Cloudflare API token |
+| `APP_PASSWORD` | A password you choose, 12 or more characters |
+
+Tip: copy all lines of your `.env.local` and paste them into the first **Key** box to fill every row at once. Do not add quotes or spaces.
+
+### 5. Deploy
+
+Click **Deploy** and wait a few minutes. Then open **Continue to Dashboard** and click **Visit** to get your `vercel.app` address.
+
+### 6. Check the password protection
+
+1. Open your app link in an incognito window. A **Guest mode** bar should appear.
+2. Try to type in any box. The app should ask for the password.
+3. Enter your `APP_PASSWORD` and use a feature.
+
+If `APP_PASSWORD` is missing online, all features stay locked.
+
+If you turned on **Vercel Authentication** with **All Deployments** (under **Security** > **Deployment Protection**), guests cannot open the site. Set it back to **Standard Protection**.
+
+Share the password only with people you trust, because they use your API limit. To change it, edit `APP_PASSWORD` and redeploy. This also locks every browser again.
+
+### 7. Test the live app
+
+- Generate test cases and download the Excel file
+- Analyze a screenshot
+- Generate an AI image
+- Create test data and ask a question in QA Chat
+
+Data saved on `localhost` does not appear on the live site, because the browser keeps data separately for each address.
+
+### Updating the live app
+
+- Every push to `main` is deployed automatically.
+- After changing an environment variable, open **Deployments**, then **⋯**, then **Redeploy**.
+
+### Deployment problems
+
+| Problem | Solution |
+|---|---|
+| The repository is not listed | Click **Adjust GitHub App Permissions** and add the repository |
+| `A Project name can only contain ... lowercase letters` | Use a lowercase name without spaces |
+| The build failed | Open the build logs and look for the first error |
+| `GEMINI_API_KEY is missing` or `Cloudflare keys are missing` | Check the variable names, then redeploy |
+| `The app password is not set up on the server` | Add `APP_PASSWORD` and redeploy |
+| `Wrong password` after changing it | Redeploy, so the new value is used |
+| A key is rejected | Copy the value again, save it and redeploy |
+| Uploading large screenshots fails | Use fewer or smaller screenshots. Vercel limits each request to 4.5 MB |
 
 ## Useful commands
 
@@ -259,6 +368,7 @@ Open http://localhost:3000 in your browser. Press `Ctrl + C` in the terminal to 
 
 ```
 app/            Pages and API routes
+proxy.ts        Password check for the API routes
 components/     Sidebar, icons, image picker and the screen for each module
 lib/            AI calls, data format, export and module list
 .env.example    Sample environment file
@@ -266,7 +376,7 @@ lib/            AI calls, data format, export and module list
 
 ## Important notes
 
-- There is no login yet, so do not deploy the app publicly. Anyone could use up your API limit.
+- There are no user accounts. Everyone who knows the password shares your API limit, so use a long password.
 - With a free Gemini key, Google may use what you send to improve its products. Do not paste or upload real or confidential client data, including in screenshots.
 - AI can make mistakes. Review every test case, checklist, report summary, test value and chat answer before using it.
 - Test cases, checklists, bug reports, test runs, field test data and chat messages are stored in your browser. Clearing browser data deletes them.

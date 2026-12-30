@@ -2,12 +2,21 @@
 
 import { useEffect, useState } from "react";
 
+/** API password chaile (401) ei event jay */
+export const LOCKED_EVENT = "qa-mate:locked";
+
+export function checkLocked(response: Response) {
+  if (response.status === 401) window.dispatchEvent(new Event(LOCKED_EVENT));
+}
+
 export async function postJson(url: string, body: unknown) {
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  // bhul password er 401 e kichu korar nai
+  if (url !== "/api/access") checkLocked(response);
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new Error(data?.error ?? "Server error. Please try again.");
   return data;
@@ -29,6 +38,7 @@ export async function downloadFrom(url: string, body: unknown, name: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  checkLocked(response);
   if (!response.ok) {
     const data = await response.json().catch(() => null);
     throw new Error(data?.error ?? "Server error. Please try again.");

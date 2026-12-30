@@ -66,7 +66,7 @@ export default function QaChat() {
 
   return (
     // chat page puro screen er height ney, sudhu message list scroll kore
-    <div className="flex h-[80dvh] min-h-96 flex-col gap-6 md:-mb-4 md:h-[calc(100dvh-3rem)]">
+    <div className="flex h-[80dvh] min-h-96 flex-col gap-6 md:-mb-4 md:h-[calc(100dvh-3rem-var(--guest-bar,0px))]">
       <ModuleHeader id="chat" description="Ask questions about testing and get help with your QA work." />
 
       <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 md:p-6">

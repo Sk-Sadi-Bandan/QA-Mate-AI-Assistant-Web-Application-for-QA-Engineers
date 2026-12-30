@@ -1,5 +1,6 @@
 "use client";
 
+import { checkLocked } from "@/lib/client";
 import { askConfirm } from "@/components/ConfirmDialog";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -61,6 +62,7 @@ export default function TestCaseGenerator() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    checkLocked(response);
     if (!response.ok) {
       const data = await response.json().catch(() => null);
       throw new Error(data?.error ?? "Server error. Please try again.");
