@@ -1,4 +1,4 @@
-import { ApiError, type Part } from "@google/genai";
+import { ApiError, type Content, type Part } from "@google/genai";
 import { z } from "zod";
 import { generateWithRetry } from "@/lib/gemini";
 
@@ -14,7 +14,7 @@ export async function readBody<T>(request: Request, schema: z.ZodType<T>): Promi
 }
 
 /** Gemini ke call kore schema onujayi uttor ane */
-export async function askAi<T>(schema: z.ZodType<T>, systemInstruction: string, parts: Part[]) {
+export async function askAi<T>(schema: z.ZodType<T>, systemInstruction: string, parts: Part[], history: Content[] = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return fail("GEMINI_API_KEY is missing. Add it to .env.local and restart the server.", 500);
@@ -22,7 +22,7 @@ export async function askAi<T>(schema: z.ZodType<T>, systemInstruction: string, 
 
   try {
     const { response, model, usedFallback } = await generateWithRetry(apiKey, {
-      contents: [{ role: "user", parts }],
+      contents: [...history, { role: "user", parts }],
       config: {
         systemInstruction,
         responseMimeType: "application/json",
