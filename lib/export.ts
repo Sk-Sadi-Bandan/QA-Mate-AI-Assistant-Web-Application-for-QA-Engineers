@@ -107,6 +107,24 @@ export function checklistToXlsx(items: ChecklistItem[]) {
 
 export const checklistToCsv = (items: ChecklistItem[]) => csv(CHECKLIST_COLUMNS, items.map(toChecklistRow));
 
+// column er naam jai hok, cell er key index diye
+const toTable = (headers: string[], rows: string[][]) => ({
+  columns: headers.map((header, i) => ({ header, key: `c${i}`, width: header === "ID" ? 8 : 28 })),
+  rows: rows.map((row) => Object.fromEntries(row.map((value, i) => [`c${i}`, value]))),
+});
+
+export function tableToXlsx(name: string, headers: string[], rows: string[][]) {
+  const table = toTable(headers, rows);
+  const workbook = new ExcelJS.Workbook();
+  addSheet(workbook, name, table.columns, table.rows);
+  return write(workbook);
+}
+
+export function tableToCsv(headers: string[], rows: string[][]) {
+  const table = toTable(headers, rows);
+  return csv(table.columns, table.rows);
+}
+
 const STATUS_COLORS: Record<string, string> = { Pass: "FFDCFCE7", Fail: "FFFEE2E2", Blocked: "FFFEF3C7" };
 
 export function runToXlsx(run: Run) {

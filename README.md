@@ -1,6 +1,6 @@
 # QA Mate
 
-QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, checklists, bug reports and UI review findings from your requirements, notes and screenshots, creates images for upload testing, and tracks test execution with a summary report.
+QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, checklists, bug reports and UI review findings from your requirements, notes and screenshots, creates images and test data, tracks test execution with a summary report, and answers testing questions in a chat.
 
 Developed by **Sheikh Sadi Bandan**.
 
@@ -70,12 +70,40 @@ Pass rate = passed tests ÷ executed tests (Pass, Fail and Blocked).
 
 The current run is saved in your browser only. Starting a new run replaces it, so download the report first.
 
+### Available now: Test Data Generator
+
+**Field Test Data (AI)**
+
+- Enter a field name and its validation rules, such as length or format
+- Choose Valid, Invalid, Boundary, Edge and Special characters values
+- Each value shows its exact length, a description and the expected result (Accept or Reject)
+- **Copy** gives the exact value, including leading and trailing spaces
+- Download as **Excel**, **CSV** or **JSON**
+
+**Bulk Dummy Data** (works without AI and uses no API limit)
+
+- Choose columns such as name, email, username, password, phone (Bangladesh format), address, date, amount and UUID
+- Create 1 to 1,000 records and download them as **Excel**, **CSV** or **JSON**
+- Emails use `example.com`. Phone numbers are random and may belong to real people, so do not call or send SMS to them
+
+In CSV files, values that start like a spreadsheet formula get a leading `'` for safety. Use Copy or JSON when you need the exact value. Spreadsheet programs may also remove the leading zero of a phone number when opening a CSV, so use the Excel file for that.
+
+### Available now: QA Chat
+
+- Ask questions about testing, test design, bugs and QA work
+- Start with a suggested question or type your own
+- Press Enter to send and Shift+Enter for a new line
+- Follow-up questions work, because recent messages are sent with each question
+- Answers are in English. Copy any answer or clear the chat
+- The last 60 messages stay saved in your browser
+
 ### Coming soon
 
-| Module | What it will do |
+| Feature | What it will do |
 |---|---|
-| Test Data Generator | Create dummy, invalid and edge case data |
-| QA Chat | Ask questions about testing |
+| Login and dashboard | A separate account and overview for each user |
+| Free usage limit | Limit how much each user can use for free |
+| Deployment | Put the app online |
 
 ## API keys and services
 
@@ -83,7 +111,7 @@ The current run is saved in your browser only. Starting a new run replaces it, s
 
 | Service | Used for | Get it here |
 |---|---|---|
-| Google Gemini API | Test cases, checklists, bug reports, screenshot analysis, report summary | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
+| Google Gemini API | Test cases, checklists, bug reports, screenshot analysis, report summary, field test data, QA chat | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
 | Cloudflare Workers AI (Account ID and API token) | AI image generation | [Cloudflare dashboard](https://dash.cloudflare.com): https://dash.cloudflare.com |
 
 How to get the Gemini key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
@@ -240,5 +268,5 @@ lib/            AI calls, data format, export and module list
 
 - There is no login yet, so do not deploy the app publicly. Anyone could use up your API limit.
 - With a free Gemini key, Google may use what you send to improve its products. Do not paste or upload real or confidential client data, including in screenshots.
-- AI can make mistakes. Review every test case, checklist and report summary before using it.
-- Test cases, checklists, bug reports and test runs are stored in your browser. Clearing browser data deletes them.
+- AI can make mistakes. Review every test case, checklist, report summary, test value and chat answer before using it.
+- Test cases, checklists, bug reports, test runs, field test data and chat messages are stored in your browser. Clearing browser data deletes them.

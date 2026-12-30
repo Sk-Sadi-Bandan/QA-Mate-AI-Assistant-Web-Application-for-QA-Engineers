@@ -7,6 +7,6 @@ export const MODULES = {
   imageTools: { name: "Image Tools", icon: "image", href: "/image-tools" },
   checklist: { name: "Checklist Generator", icon: "checklist", href: "/checklist" },
   execution: { name: "Test Execution", icon: "execution", href: "/execution" },
-  testData: { name: "Test Data Generator", icon: "testData", href: null },
-  chat: { name: "QA Chat", icon: "chat", href: null },
-} satisfies Record<string, { name: string; icon: IconName; href: string | null }>;
+  testData: { name: "Test Data Generator", icon: "testData", href: "/test-data" },
+  chat: { name: "QA Chat", icon: "chat", href: "/chat" },
+} satisfies Record<string, { name: string; icon: IconName; href: string }>;
