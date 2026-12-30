@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ModuleHeader from "@/components/ModuleHeader";
+import { takeFor } from "@/lib/handoff";
 import { CASE_TYPES, COUNTS, PRIORITIES, type TestCase } from "@/lib/testcase";
 
 const STORAGE_KEY = "qa-mate:test-cases";
@@ -26,6 +28,12 @@ export default function TestCaseGenerator() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Screenshot Analyzer theke asha screen er bornona
+  useEffect(() => {
+    const data = takeFor("testCases");
+    if (data) setRequirement(data.requirement);
+  }, []);
+
   // Page refresh dileo jate result na haray
   useEffect(() => {
     try {
@@ -50,14 +58,14 @@ export default function TestCaseGenerator() {
     });
     if (!response.ok) {
       const data = await response.json().catch(() => null);
-      throw new Error(data?.error ?? "Server error. Abar try koro.");
+      throw new Error(data?.error ?? "Server error. Please try again.");
     }
     return response;
   }
 
   async function generate(event: React.FormEvent) {
     event.preventDefault();
-    if (testCases.length > 0 && !confirm("Ager test case gulo muche notun banabe. Thik ache?")) return;
+    if (testCases.length > 0 && !confirm("This will replace your current test cases. Continue?")) return;
     setError("");
     setNotice("");
     setLoading(true);
@@ -65,7 +73,7 @@ export default function TestCaseGenerator() {
       const response = await post("/api/generate", { requirement, moduleName, types, count });
       const data = await response.json();
       setTestCases(data.testCases);
-      if (data.fallbackModel) setNotice(`Main model busy chhilo, tai ${data.fallbackModel} diye banano hoyeche.`);
+      if (data.fallbackModel) setNotice(`The main model was busy, so ${data.fallbackModel} was used.`);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -112,15 +120,12 @@ export default function TestCaseGenerator() {
   }
 
   function clearAll() {
-    if (confirm("Sob test case muche felbe?")) setTestCases([]);
+    if (confirm("Delete all test cases?")) setTestCases([]);
   }
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold">Test Case Generator</h1>
-        <p className="text-sm text-slate-500">Requirement ba user story dao, AI test case banabe.</p>
-      </header>
+      <ModuleHeader id="testCases" description="Enter a requirement or user story and AI will write the test cases." />
 
       <form onSubmit={generate} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 md:p-6">
         <label className="block text-sm font-medium">
@@ -148,7 +153,7 @@ export default function TestCaseGenerator() {
         </label>
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-          <fieldset className="flex items-center gap-4">
+          <fieldset className="flex flex-wrap items-center gap-4">
             <legend className="sr-only">Test types</legend>
             {CASE_TYPES.map((type) => (
               <label key={type} className="flex items-center gap-1.5">
@@ -166,8 +171,8 @@ export default function TestCaseGenerator() {
             ))}
           </fieldset>
 
-          <label className="flex items-center gap-2">
-            Koyta?
+          <label className="flex items-center gap-2 whitespace-nowrap">
+            How many?
             <select className="field w-20" value={count} onChange={(e) => setCount(Number(e.target.value))}>
               {COUNTS.map((n) => (
                 <option key={n}>{n}</option>
@@ -176,11 +181,11 @@ export default function TestCaseGenerator() {
           </label>
 
           <button className="button-primary ml-auto" disabled={loading || types.length === 0}>
-            {loading ? "Banachchi..." : "Generate"}
+            {loading ? "Generating..." : "Generate"}
           </button>
         </div>
         <p className="text-xs text-slate-400">
-          Free Gemini key use korle client er real ba gopon data paste koro na.
+          With a free Gemini key, do not paste real or confidential client data.
         </p>
       </form>
 
@@ -191,7 +196,7 @@ export default function TestCaseGenerator() {
       )}
       {loading && (
         <p role="status" className="animate-pulse text-center text-sm text-slate-500">
-          QA Mate test case likhche. Model busy thakle 1-2 minute lagte pare...
+          QA Mate is writing test cases. This can take 1-2 minutes if the model is busy...
         </p>
       )}
 
@@ -207,7 +212,7 @@ export default function TestCaseGenerator() {
             <button className="button text-red-600" onClick={clearAll}>Clear</button>
           </div>
           <p className="text-xs text-slate-500">
-            Je kono cell e click kore edit korte paro. AI bhul korte pare, tai use korar age porte hobe.
+            Click any cell to edit it. AI can make mistakes, so review the test cases before using them.
           </p>
 
           <div className="relative overflow-x-auto rounded-xl border border-slate-200 bg-white">
