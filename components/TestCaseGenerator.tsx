@@ -1,8 +1,12 @@
 "use client";
 
+import { askConfirm } from "@/components/ConfirmDialog";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import ModuleHeader from "@/components/ModuleHeader";
 import { takeFor } from "@/lib/handoff";
+import { runFromTestCases } from "@/lib/run";
+import { startRun } from "@/lib/start-run";
 import { CASE_TYPES, COUNTS, PRIORITIES, type TestCase } from "@/lib/testcase";
 
 const STORAGE_KEY = "qa-mate:test-cases";
@@ -18,6 +22,7 @@ const TEXT_COLUMNS: { key: TextField; label: string; width: string }[] = [
 ];
 
 export default function TestCaseGenerator() {
+  const router = useRouter();
   const [moduleName, setModuleName] = useState("");
   const [requirement, setRequirement] = useState("");
   const [types, setTypes] = useState<string[]>([...CASE_TYPES]);
@@ -65,7 +70,7 @@ export default function TestCaseGenerator() {
 
   async function generate(event: React.FormEvent) {
     event.preventDefault();
-    if (testCases.length > 0 && !confirm("This will replace your current test cases. Continue?")) return;
+    if (testCases.length > 0 && !(await askConfirm("This will replace your current test cases. Continue?", { action: "Replace" }))) return;
     setError("");
     setNotice("");
     setLoading(true);
@@ -119,8 +124,12 @@ export default function TestCaseGenerator() {
     });
   }
 
-  function clearAll() {
-    if (confirm("Delete all test cases?")) setTestCases([]);
+  async function clearAll() {
+    if (await askConfirm("Delete all test cases?", { action: "Delete", danger: true })) setTestCases([]);
+  }
+
+  async function execute() {
+    if (await startRun(runFromTestCases(testCases))) router.push("/execution");
   }
 
   return (
@@ -210,6 +219,9 @@ export default function TestCaseGenerator() {
             <button className="button" onClick={() => download("xlsx")}>Download Excel</button>
             <button className="button" onClick={() => download("csv")}>Download CSV</button>
             <button className="button text-red-600" onClick={clearAll}>Clear</button>
+            <button className="button-primary" onClick={execute}>
+              Start Execution
+            </button>
           </div>
           <p className="text-xs text-slate-500">
             Click any cell to edit it. AI can make mistakes, so review the test cases before using them.

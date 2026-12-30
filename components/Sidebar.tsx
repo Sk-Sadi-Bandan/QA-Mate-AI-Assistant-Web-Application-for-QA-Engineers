@@ -9,7 +9,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex shrink-0 flex-col bg-slate-900 p-4 text-slate-300 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto">
+    <aside className="flex shrink-0 print:hidden flex-col bg-slate-900 p-4 text-slate-300 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto">
       <p className="mb-4 flex items-center gap-2 text-xl font-bold text-white md:mb-8">
         <span className="rounded-lg bg-indigo-600 p-1.5">
           <Icon name="logo" className="size-5" />

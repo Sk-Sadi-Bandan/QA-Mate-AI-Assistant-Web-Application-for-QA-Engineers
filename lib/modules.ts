@@ -5,8 +5,8 @@ export const MODULES = {
   bugReport: { name: "Bug Report Writer", icon: "bug", href: "/bug-report" },
   screenshot: { name: "Screenshot Analyzer", icon: "screenshot", href: "/screenshot-analyzer" },
   imageTools: { name: "Image Tools", icon: "image", href: "/image-tools" },
-  checklist: { name: "Checklist Generator", icon: "checklist", href: null },
-  execution: { name: "Test Execution", icon: "execution", href: null },
+  checklist: { name: "Checklist Generator", icon: "checklist", href: "/checklist" },
+  execution: { name: "Test Execution", icon: "execution", href: "/execution" },
   testData: { name: "Test Data Generator", icon: "testData", href: null },
   chat: { name: "QA Chat", icon: "chat", href: null },
 } satisfies Record<string, { name: string; icon: IconName; href: string | null }>;

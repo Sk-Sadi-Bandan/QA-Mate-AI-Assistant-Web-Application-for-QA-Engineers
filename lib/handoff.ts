@@ -2,7 +2,7 @@ import type { ImageInput } from "@/lib/report";
 
 /** Ek page theke onno page e data pathanor jonno (refresh dile muche jay) */
 type Handoff = {
-  bugReport?: { notes: string; images: ImageInput[] };
+  bugReport?: { notes: string; images: ImageInput[]; environment?: string };
   testCases?: { requirement: string };
 };
 
