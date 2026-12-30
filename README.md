@@ -1,6 +1,6 @@
 # QA Mate
 
-QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, bug reports and UI review findings from your requirements, notes and screenshots.
+QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, bug reports and UI review findings from your requirements, notes and screenshots, and creates images for upload testing.
 
 Developed by **Sheikh Sadi Bandan**.
 
@@ -32,11 +32,25 @@ Developed by **Sheikh Sadi Bandan**.
 - Create a bug report from a finding in one click
 - Send the screen description to the Test Case Generator
 
+### Available now: Image Tools
+
+**AI Image Generator**
+
+- Create dummy photos, illustrations or UI mockups from a description (1024 x 1024)
+- Download as JPG or PNG, or use it in the Test Image Maker, where the whole picture is fitted with no text on it
+
+**Test Image Maker** (works in your browser, no API key needed)
+
+- Choose width, height and format: PNG, JPG, WEBP or BMP
+- Preview every created image, open it in full size and download it
+- Set an exact file size, up to 50 MB (1 KB = 1,024 bytes)
+- Boundary set for upload limits: 1 byte below, exact and 1 byte above
+- Invalid files for negative testing: an empty file and a text file renamed to .jpg
+
 ### Coming soon
 
 | Module | What it will do |
 |---|---|
-| Image Tools | Generate dummy images for upload testing |
 | Checklist Generator | Create smoke, sanity and regression checklists |
 | Test Execution | Mark Pass or Fail and create a summary report |
 | Test Data Generator | Create dummy, invalid and edge case data |
@@ -48,15 +62,24 @@ Developed by **Sheikh Sadi Bandan**.
 
 | Service | Used for | Get it here |
 |---|---|---|
-| Google Gemini API | All current AI features | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
+| Google Gemini API | Test cases, bug reports, screenshot analysis | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
+| Cloudflare Workers AI (Account ID and API token) | AI image generation | [Cloudflare dashboard](https://dash.cloudflare.com): https://dash.cloudflare.com |
 
-How to get the key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
+How to get the Gemini key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
+
+How to get the Cloudflare values:
+
+1. Create a free account and open the [Cloudflare dashboard](https://dash.cloudflare.com).
+2. Open **Workers AI** and select **Use REST API**.
+3. Select **Create a Workers AI API Token**, then **Create API Token**, and copy the token.
+4. Copy the **Account ID** shown on the same page.
+
+Cloudflare gives a free daily allowance. When it is used up, image generation works again the next day.
 
 ### Needed later (planned features, not used yet)
 
 | Service | Will be used for | URL |
 |---|---|---|
-| Cloudflare Workers AI (API token and Account ID) | Image generation | https://dash.cloudflare.com |
 | Clerk | Login and signup | https://dashboard.clerk.com |
 | Neon (PostgreSQL) | Database | https://neon.com |
 | SSLCommerz Sandbox | Test payments | https://developer.sslcommerz.com/registration/ |
@@ -71,7 +94,9 @@ How to get the key: sign in with a Google account, open the link, click **Create
 | Language | TypeScript 5.9 |
 | Frontend | Next.js 16, React 19, Tailwind CSS 4 |
 | Backend | Next.js API routes (Node.js) |
-| AI | Google Gemini API (`@google/genai`) |
+| AI (text and vision) | Google Gemini API (`@google/genai`) |
+| AI (images) | Cloudflare Workers AI, FLUX.1 schnell |
+| Test images | Browser Canvas |
 | Validation | Zod 4 |
 | Excel export | ExcelJS |
 | Icons | Custom SVG icons |
@@ -85,6 +110,7 @@ How to get the key: sign in with a Google account, open the link, click **Create
 - Internet connection
 - A modern browser such as Google Chrome
 - A Google account for the Gemini API key
+- A free Cloudflare account for AI image generation
 
 ### Software to download and install
 
@@ -129,7 +155,7 @@ Open this folder in VS Code and open the terminal with ``Ctrl + ` ``.
 npm install
 ```
 
-### 4. Add your API key
+### 4. Add your API keys
 
 ```bash
 copy .env.example .env.local
@@ -137,12 +163,16 @@ copy .env.example .env.local
 
 On macOS or Linux use `cp .env.example .env.local`.
 
-Open `.env.local` and paste your key without quotes or spaces:
+Open `.env.local` and paste your keys without quotes or spaces:
 
 ```
 GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.8-flash
+CLOUDFLARE_ACCOUNT_ID=your_account_id_here
+CLOUDFLARE_API_TOKEN=your_token_here
 ```
+
+Restart the app after changing this file.
 
 ### 5. Run the app
 
@@ -170,6 +200,9 @@ Open http://localhost:3000 in your browser. Press `Ctrl + C` in the terminal to 
 | `The free usage limit has been reached` | Try again later, or check your limits in Google AI Studio |
 | `Model not found` | Change `GEMINI_MODEL` in `.env.local` |
 | `Gemini is busy right now` | The app already tries other models. Wait a few minutes and try again |
+| `Cloudflare keys are missing` | Add both Cloudflare lines to `.env.local` and restart the app |
+| `Cloudflare rejected the keys` | Copy the token and Account ID again. Check that they are not swapped |
+| `The free daily image limit has been reached` | Try again the next day |
 | PowerShell says running scripts is disabled | Use `npm.cmd install` and `npm.cmd run dev` |
 | Port 3000 is already in use | Use the address shown in the terminal, such as http://localhost:3001 |
 
