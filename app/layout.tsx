@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import Sidebar from "@/components/Sidebar";
 import "./globals.css";
 
@@ -10,6 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col md:flex-row">
         <Sidebar />
         <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
+        <ConfirmDialog />
       </body>
     </html>
   );

@@ -13,6 +13,29 @@ export async function postJson(url: string, body: unknown) {
   return data;
 }
 
+export function saveFile(data: Blob, name: string) {
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Server theke file baniye download kore */
+export async function downloadFrom(url: string, body: unknown, name: string) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error ?? "Server error. Please try again.");
+  }
+  saveFile(await response.blob(), name);
+}
+
 /** Page refresh dileo jate result na haray */
 export function useStored<T>(key: string) {
   const [value, setValue] = useState<T | null>(null);

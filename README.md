@@ -1,6 +1,6 @@
 # QA Mate
 
-QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, bug reports and UI review findings from your requirements, notes and screenshots, and creates images for upload testing.
+QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, checklists, bug reports and UI review findings from your requirements, notes and screenshots, creates images for upload testing, and tracks test execution with a summary report.
 
 Developed by **Sheikh Sadi Bandan**.
 
@@ -15,6 +15,7 @@ Developed by **Sheikh Sadi Bandan**.
 - Edit any cell, add a row, delete a row or clear all
 - Download as **Excel** (with Actual Result and Status columns) or **CSV**
 - Test cases stay saved in your browser after a page refresh
+- **Start Execution** turns the test cases into a test run
 - Automatically retries and switches to another Gemini model when one is busy
 
 ### Available now: Bug Report Writer
@@ -47,12 +48,32 @@ Developed by **Sheikh Sadi Bandan**.
 - Boundary set for upload limits: 1 byte below, exact and 1 byte above
 - Invalid files for negative testing: an empty file and a text file renamed to .jpg
 
+### Available now: Checklist Generator
+
+- Create Smoke, Sanity, Regression, Functional or UI/UX checklists from a feature description
+- Each check has an ID, section and priority
+- Edit any cell, add a row, delete a row or clear all
+- Download as **Excel** or **CSV**, or start a test run from the checklist
+
+### Available now: Test Execution and Report
+
+- Start a run from your test cases or your checklist
+- Record the run name, build, environment and tester
+- Mark each test Pass, Fail or Blocked, add notes and filter by status
+- Turn a failed test into a bug report with **Report Bug**
+- Report with totals, pass rate, progress bar and the lists of failed, blocked, passed and not run tests
+- The summary, with risks and a release recommendation, is written automatically when you open the report and updated when results change. If you edit it, your text is not replaced automatically
+- **Ask AI about this run:** ask questions or concerns, such as the risk level of failed tests. Each answer is shown with its question, and the summary is not changed unless you choose **Add to summary**
+- Copy the report, download it as **Excel**, or **Print / Save PDF**
+
+Pass rate = passed tests ÷ executed tests (Pass, Fail and Blocked).
+
+The current run is saved in your browser only. Starting a new run replaces it, so download the report first.
+
 ### Coming soon
 
 | Module | What it will do |
 |---|---|
-| Checklist Generator | Create smoke, sanity and regression checklists |
-| Test Execution | Mark Pass or Fail and create a summary report |
 | Test Data Generator | Create dummy, invalid and edge case data |
 | QA Chat | Ask questions about testing |
 
@@ -62,7 +83,7 @@ Developed by **Sheikh Sadi Bandan**.
 
 | Service | Used for | Get it here |
 |---|---|---|
-| Google Gemini API | Test cases, bug reports, screenshot analysis | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
+| Google Gemini API | Test cases, checklists, bug reports, screenshot analysis, report summary | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
 | Cloudflare Workers AI (Account ID and API token) | AI image generation | [Cloudflare dashboard](https://dash.cloudflare.com): https://dash.cloudflare.com |
 
 How to get the Gemini key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
@@ -219,4 +240,5 @@ lib/            AI calls, data format, export and module list
 
 - There is no login yet, so do not deploy the app publicly. Anyone could use up your API limit.
 - With a free Gemini key, Google may use what you send to improve its products. Do not paste or upload real or confidential client data, including in screenshots.
-- AI can make mistakes. Review every test case before using it.
+- AI can make mistakes. Review every test case, checklist and report summary before using it.
+- Test cases, checklists, bug reports and test runs are stored in your browser. Clearing browser data deletes them.

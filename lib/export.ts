@@ -1,7 +1,14 @@
 import ExcelJS from "exceljs";
+import type { ChecklistItem } from "./checklist";
+import { countRun, type Run } from "./run";
 import type { TestCase } from "./testcase";
 
-const COLUMNS: { header: string; key: keyof TestCase | "actualResult" | "status"; width: number }[] = [
+type Column = { header: string; key: string; width: number };
+type Row = Record<string, string | number>;
+
+const STATUS_LIST = '"Pass,Fail,Blocked,Not Run"';
+
+const COLUMNS: Column[] = [
   { header: "Test Case ID", key: "id", width: 14 },
   { header: "Title", key: "title", width: 36 },
   { header: "Type", key: "type", width: 12 },
@@ -14,14 +21,36 @@ const COLUMNS: { header: string; key: keyof TestCase | "actualResult" | "status"
   { header: "Status", key: "status", width: 12 },
 ];
 
-const toRow = (testCase: TestCase) => ({ ...testCase, actualResult: "", status: "" });
+const toRow = (testCase: TestCase): Row => ({ ...testCase, actualResult: "", status: "" });
 
-export async function toXlsx(testCases: TestCase[]): Promise<ArrayBuffer> {
-  const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("Test Cases", { views: [{ state: "frozen", ySplit: 1 }] });
-  sheet.columns = COLUMNS;
-  testCases.forEach((testCase) => sheet.addRow(toRow(testCase)));
+const CHECKLIST_COLUMNS: Column[] = [
+  { header: "ID", key: "id", width: 12 },
+  { header: "Section", key: "section", width: 26 },
+  { header: "Check", key: "check", width: 70 },
+  { header: "Priority", key: "priority", width: 10 },
+  { header: "Status", key: "status", width: 12 },
+  { header: "Notes", key: "notes", width: 36 },
+];
 
+const toChecklistRow = (item: ChecklistItem): Row => ({ ...item, status: "", notes: "" });
+
+const RESULT_COLUMNS: Column[] = [
+  { header: "ID", key: "id", width: 12 },
+  { header: "Group", key: "group", width: 18 },
+  { header: "Title", key: "title", width: 40 },
+  { header: "Details", key: "details", width: 48 },
+  { header: "Expected Result", key: "expected", width: 36 },
+  { header: "Priority", key: "priority", width: 10 },
+  { header: "Status", key: "status", width: 12 },
+  { header: "Actual Result / Notes", key: "note", width: 40 },
+];
+
+function addSheet(workbook: ExcelJS.Workbook, name: string, columns: Column[], rows: Row[]) {
+  const sheet = workbook.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+  sheet.columns = columns;
+  rows.forEach((row) => sheet.addRow(row));
+
+  const hasStatus = columns.some((column) => column.key === "status");
   sheet.eachRow((row, rowNumber) => {
     row.eachCell({ includeEmpty: true }, (cell) => {
       cell.alignment = { vertical: "top", wrapText: true };
@@ -36,18 +65,15 @@ export async function toXlsx(testCases: TestCase[]): Promise<ArrayBuffer> {
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4F46E5" } };
       }
     });
-    if (rowNumber > 1) {
-      row.getCell("status").dataValidation = {
-        type: "list",
-        allowBlank: true,
-        formulae: ['"Pass,Fail,Blocked,Not Run"'],
-      };
+    if (rowNumber > 1 && hasStatus) {
+      row.getCell("status").dataValidation = { type: "list", allowBlank: true, formulae: [STATUS_LIST] };
     }
   });
-  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: COLUMNS.length } };
-
-  return workbook.xlsx.writeBuffer() as Promise<ArrayBuffer>;
+  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
+  return sheet;
 }
+
+const write = (workbook: ExcelJS.Workbook) => workbook.xlsx.writeBuffer() as Promise<ArrayBuffer>;
 
 /** Excel jate kono cell ke formula hisebe run na kore */
 function csvCell(value: string): string {
@@ -56,14 +82,68 @@ function csvCell(value: string): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export function toCsv(testCases: TestCase[]): string {
+function csv(columns: Column[], rows: Row[]): string {
   const lines = [
-    COLUMNS.map((column) => csvCell(column.header)),
-    ...testCases.map((testCase) => {
-      const row = toRow(testCase);
-      return COLUMNS.map((column) => csvCell(row[column.key]));
-    }),
+    columns.map((column) => csvCell(column.header)),
+    ...rows.map((row) => columns.map((column) => csvCell(String(row[column.key] ?? "")))),
   ];
   // BOM dile Excel e Bangla lekha thik moto dekhay
   return "\uFEFF" + lines.map((line) => line.join(",")).join("\r\n");
+}
+
+export function toXlsx(testCases: TestCase[]) {
+  const workbook = new ExcelJS.Workbook();
+  addSheet(workbook, "Test Cases", COLUMNS, testCases.map(toRow));
+  return write(workbook);
+}
+
+export const toCsv = (testCases: TestCase[]) => csv(COLUMNS, testCases.map(toRow));
+
+export function checklistToXlsx(items: ChecklistItem[]) {
+  const workbook = new ExcelJS.Workbook();
+  addSheet(workbook, "Checklist", CHECKLIST_COLUMNS, items.map(toChecklistRow));
+  return write(workbook);
+}
+
+export const checklistToCsv = (items: ChecklistItem[]) => csv(CHECKLIST_COLUMNS, items.map(toChecklistRow));
+
+const STATUS_COLORS: Record<string, string> = { Pass: "FFDCFCE7", Fail: "FFFEE2E2", Blocked: "FFFEF3C7" };
+
+export function runToXlsx(run: Run) {
+  const c = countRun(run.items);
+  const workbook = new ExcelJS.Workbook();
+  addSheet(
+    workbook,
+    "Summary",
+    [
+      { header: "Field", key: "field", width: 20 },
+      { header: "Value", key: "value", width: 90 },
+    ],
+    (
+      [
+        ["Test run", run.name],
+        ["Date", run.startedAt.slice(0, 10)],
+        ["Build", run.build],
+        ["Environment", run.environment],
+        ["Tester", run.tester],
+        ["Total", c.total],
+        ["Passed", c.pass],
+        ["Failed", c.fail],
+        ["Blocked", c.blocked],
+        ["Not Run", c.notRun],
+        ["Executed", `${c.progress}%`],
+        ["Pass rate", `${c.passRate}% of executed`],
+        ["Summary", run.summary],
+      ] as const
+    ).map(([field, value]) => ({ field, value })),
+  );
+
+  const results = addSheet(workbook, "Results", RESULT_COLUMNS, run.items);
+  run.items.forEach((item, index) => {
+    const color = STATUS_COLORS[item.status];
+    if (color) {
+      results.getRow(index + 2).getCell("status").fill = { type: "pattern", pattern: "solid", fgColor: { argb: color } };
+    }
+  });
+  return write(workbook);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/components/ConfirmDialog";
 import { useEffect, useState } from "react";
 import ImagePicker from "@/components/ImagePicker";
 import ModuleHeader from "@/components/ModuleHeader";
@@ -34,12 +35,13 @@ export default function BugReportWriter() {
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
 
-  // Screenshot Analyzer theke asha finding
+  // Screenshot Analyzer ba Test Execution theke asha data
   useEffect(() => {
     const data = takeFor("bugReport");
     if (!data) return;
     setNotes(data.notes);
     setImages(data.images);
+    setEnvironment(data.environment ?? "");
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
@@ -52,7 +54,7 @@ export default function BugReportWriter() {
       setError("Write a short note or add a screenshot.");
       return;
     }
-    if (report && !confirm("This will replace your current bug report. Continue?")) return;
+    if (report && !(await askConfirm("This will replace your current bug report. Continue?", { action: "Replace" }))) return;
     setError("");
     setNotice("");
     setLoading(true);
@@ -88,8 +90,8 @@ export default function BugReportWriter() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function clearReport() {
-    if (confirm("Delete this bug report?")) setReport(null);
+  async function clearReport() {
+    if (await askConfirm("Delete this bug report?", { action: "Delete", danger: true })) setReport(null);
   }
 
   return (
