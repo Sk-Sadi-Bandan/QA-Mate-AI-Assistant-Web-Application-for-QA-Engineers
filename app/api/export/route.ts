@@ -4,7 +4,7 @@ import { exportSchema } from "@/lib/testcase";
 export async function POST(request: Request) {
   const body = exportSchema.safeParse(await request.json().catch(() => null));
   if (!body.success) {
-    return Response.json({ error: "Export korar moto valid test case nai." }, { status: 400 });
+    return Response.json({ error: "There are no valid test cases to export." }, { status: 400 });
   }
 
   const { format, testCases } = body.data;

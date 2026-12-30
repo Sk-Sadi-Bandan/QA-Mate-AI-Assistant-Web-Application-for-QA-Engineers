@@ -1,0 +1,12 @@
+import type { IconName } from "@/components/Icon";
+
+export const MODULES = {
+  testCases: { name: "Test Case Generator", icon: "testCases", href: "/test-cases" },
+  bugReport: { name: "Bug Report Writer", icon: "bug", href: "/bug-report" },
+  screenshot: { name: "Screenshot Analyzer", icon: "screenshot", href: "/screenshot-analyzer" },
+  imageTools: { name: "Image Tools", icon: "image", href: null },
+  checklist: { name: "Checklist Generator", icon: "checklist", href: null },
+  execution: { name: "Test Execution", icon: "execution", href: null },
+  testData: { name: "Test Data Generator", icon: "testData", href: null },
+  chat: { name: "QA Chat", icon: "chat", href: null },
+} satisfies Record<string, { name: string; icon: IconName; href: string | null }>;

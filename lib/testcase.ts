@@ -8,10 +8,10 @@ export const requestSchema = z.object({
   requirement: z
     .string()
     .trim()
-    .min(10, "Requirement ta aro ektu details e likho (kompokkhe 10 character).")
-    .max(10000, "Requirement 10,000 character er moddhe rakho."),
+    .min(10, "Please describe the requirement in more detail (at least 10 characters).")
+    .max(10000, "Keep the requirement within 10,000 characters."),
   moduleName: z.string().trim().max(100).default(""),
-  types: z.array(z.enum(CASE_TYPES)).min(1, "Kompokkhe ekta test type select koro."),
+  types: z.array(z.enum(CASE_TYPES)).min(1, "Select at least one test type."),
   count: z.union([z.literal(10), z.literal(20), z.literal(30)]),
 });
 
