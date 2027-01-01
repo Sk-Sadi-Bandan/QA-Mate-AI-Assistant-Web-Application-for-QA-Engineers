@@ -4,21 +4,14 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import Icon, { type IconName } from "@/components/Icon";
 import ModuleHeader from "@/components/ModuleHeader";
+import ModuleReports from "@/components/ModuleReports";
+import { Mark, RESULTS, SEVERITY_CHIP, chip, resultOf } from "@/components/results";
 import { summarize, type Summary } from "@/lib/dashboard";
+import { formatDate } from "@/lib/history";
 import { MODULES } from "@/lib/modules";
 import type { RunItem } from "@/lib/run";
 
 const FAILED_SHOWN = 5;
-
-// rong chara-o chinno ar naam diye bujha jay. board = kalo board er upor, light = shada card er upor
-const RESULTS = [
-  { key: "pass", label: "Pass", mark: "✓", board: "bg-green-500 text-slate-950", light: "bg-green-600 text-white", bar: "bg-green-600" },
-  { key: "fail", label: "Fail", mark: "✕", board: "bg-red-500 text-white", light: "bg-red-600 text-white", bar: "bg-red-600" },
-  { key: "blocked", label: "Blocked", mark: "!", board: "bg-amber-400 text-slate-950", light: "bg-amber-500 text-slate-950", bar: "bg-amber-500" },
-  { key: "notRun", label: "Not Run", mark: "–", board: "bg-slate-700 text-slate-300", light: "bg-slate-200 text-slate-700", bar: "bg-slate-300" },
-] as const;
-
-const resultOf = (status: RunItem["status"]) => RESULTS.find((result) => result.label === status) ?? RESULTS[3];
 
 function read(key: string): unknown {
   try {
@@ -31,14 +24,6 @@ function read(key: string): unknown {
 const panel = "min-w-0 rounded-xl border border-slate-200 bg-white p-5";
 const boardButton = "rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-indigo-100";
 const boardLink = "rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800";
-
-function Mark({ result, tone = "light" }: { result: (typeof RESULTS)[number]; tone?: "light" | "board" }) {
-  return (
-    <span aria-hidden="true" className={`flex size-4 shrink-0 items-center justify-center rounded text-[10px] font-bold ${result[tone]}`}>
-      {result.mark}
-    </span>
-  );
-}
 
 /** Proti ta test ek ta ghor: ek nojore bujha jay run er obostha */
 function RunBoard({ summary }: { summary: Summary }) {
@@ -139,6 +124,40 @@ function EmptyBoard({ empty }: { empty: boolean }) {
   );
 }
 
+/** Ager run gulor pass rate, purono theke notun */
+function Trend({ data }: { data: Summary["trend"] }) {
+  return (
+    <section className={panel}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-semibold">Pass rate over the last {data.length} runs</h2>
+        <Link href={MODULES.history.href} className="text-sm font-medium text-indigo-600 hover:underline">Open History</Link>
+      </div>
+      <div className="mt-6 flex gap-2">
+        <div aria-hidden="true" className="flex h-32 flex-col justify-between pt-0 text-right text-[10px] leading-none text-slate-400">
+          <span>100%</span>
+          <span>50%</span>
+          <span>0%</span>
+        </div>
+        <ol className="relative flex min-w-0 flex-1 gap-1 before:absolute before:inset-x-0 before:top-32 before:border-t before:border-slate-300 sm:gap-3">
+          {data.map((run) => {
+            const label = `${formatDate(run.startedAt)}: ${run.passRate}% pass rate, ${run.pass} of ${run.executed} passed${run.build ? `, build ${run.build}` : ""}`;
+
+            return (
+              <li key={run.startedAt} className="min-w-0 max-w-16 flex-1 text-center" title={label} aria-label={label}>
+                <div className="relative flex h-32 items-end justify-center">
+                  <span className="w-full max-w-8 rounded-t bg-indigo-600" style={{ height: `${run.passRate}%` }} />
+                  <span className="absolute text-[9px] font-semibold sm:text-xs" style={{ bottom: `calc(${run.passRate}% + 2px)` }}>{run.passRate}%</span>
+                </div>
+                <span className="mt-1 block text-[10px] leading-tight text-slate-500">{formatDate(run.startedAt, false)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function Attention({ items }: { items: RunItem[] }) {
   return (
     <section className={panel}>
@@ -205,61 +224,6 @@ function Groups({ groups }: { groups: Summary["runGroups"] }) {
   );
 }
 
-/** Ekta series, tai ek rong; songkhya bar er pashe lekha */
-function Bars({ title, data }: { title: string; data: { name: string; count: number }[] }) {
-  const max = Math.max(1, ...data.map((item) => item.count));
-
-  return (
-    <div>
-      <h3 className="text-sm text-slate-500">{title}</h3>
-      <ul className="mt-2 space-y-2 text-sm">
-        {data.map((item) => (
-          <li key={item.name} className="flex items-center gap-3" title={`${item.name}: ${item.count}`}>
-            <span className="w-16 shrink-0">{item.name}</span>
-            <span className="h-2 flex-1 rounded-full bg-slate-100">
-              <span className="block h-full rounded-full bg-indigo-600" style={{ width: `${(item.count / max) * 100}%` }} />
-            </span>
-            <span className="w-7 shrink-0 text-right font-semibold tabular-nums">{item.count}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function TestCases({ summary }: { summary: Summary }) {
-  return (
-    <section className={`${panel} flex flex-col`}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-semibold">Test cases</h2>
-        <Link href={MODULES.testCases.href} className="text-sm font-medium text-indigo-600 hover:underline">Open</Link>
-      </div>
-      {summary.testCases === 0 ? (
-        <p className="mt-2 text-sm text-slate-500">No test cases yet. Create them in the Test Case Generator.</p>
-      ) : (
-        <>
-          <p className="mt-2 flex items-baseline gap-2">
-            <span className="text-4xl font-bold">{summary.testCases}</span>
-            <span className="text-sm text-slate-500">saved, {summary.highPriority} high priority</span>
-          </p>
-          <div className="mt-5 flex flex-1 flex-col justify-around gap-5">
-            <Bars title="By type" data={summary.byType} />
-            <Bars title="By priority" data={summary.byPriority} />
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-
-const SEVERITY_CHIP: Record<string, string> = {
-  Critical: "bg-red-100 text-red-800",
-  Major: "bg-orange-100 text-orange-800",
-  Minor: "bg-amber-100 text-amber-800",
-  Trivial: "bg-slate-100 text-slate-700",
-};
-
-const chip = "rounded-full px-2.5 py-0.5 text-xs font-medium";
 const tile = "flex h-full min-w-0 flex-col rounded-xl border p-4 transition-shadow hover:shadow-md";
 
 const plural = (count: number, word: string) => `${word}${count === 1 ? "" : "s"}`;
@@ -341,18 +305,24 @@ function SavedWork({ summary }: { summary: Summary }) {
   const { checklist, checklistHigh, bugReport, findings, bySeverity, fieldData, questions, lastQuestion } = summary;
 
   return (
-    <section className={`${panel} flex flex-col`}>
-      <h2 className="font-semibold">Other saved work</h2>
-      <div className="mt-3 grid flex-1 gap-3 sm:grid-cols-2 sm:grid-rows-[auto_1fr_1fr]">
-        <div className="min-w-0 sm:col-span-2">
-          <BugTile bugReport={bugReport} />
-        </div>
+    <section className={panel}>
+      <h2 className="font-semibold">Saved work</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <CountTile
+          module={MODULES.testCases}
+          count={summary.testCases}
+          unit={plural(summary.testCases, "test case")}
+          action="Create test cases"
+          tone={{ tile: "border-indigo-100 bg-indigo-50", icon: "bg-indigo-600 text-white" }}
+        >
+          {summary.highPriority} high priority
+        </CountTile>
         <CountTile
           module={MODULES.checklist}
           count={checklist}
           unit={plural(checklist, "check")}
           action="Create a checklist"
-          tone={{ tile: "border-indigo-100 bg-indigo-50", icon: "bg-indigo-600 text-white" }}
+          tone={{ tile: "border-blue-100 bg-blue-50", icon: "bg-blue-700 text-white" }}
         >
           {checklistHigh} high priority
         </CountTile>
@@ -371,6 +341,7 @@ function SavedWork({ summary }: { summary: Summary }) {
             ))}
           </span>
         </CountTile>
+        <BugTile bugReport={bugReport} />
         <CountTile
           module={MODULES.testData}
           count={fieldData?.count ?? 0}
@@ -413,6 +384,8 @@ export default function Dashboard() {
 
       {summary && (summary.run ? <RunBoard summary={summary} /> : <EmptyBoard empty={summary.empty} />)}
 
+      {summary && summary.trend.length > 1 && <Trend data={summary.trend} />}
+
       {summary?.run && (
         <div className="grid gap-5 lg:grid-cols-2">
           <Attention items={summary.attention} />
@@ -421,10 +394,10 @@ export default function Dashboard() {
       )}
 
       {summary && !summary.empty && (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <TestCases summary={summary} />
+        <>
           <SavedWork summary={summary} />
-        </div>
+          <ModuleReports summary={summary} />
+        </>
       )}
     </div>
   );

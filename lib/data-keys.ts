@@ -9,6 +9,8 @@ export const DATA_NAMES = {
   "qa-mate:run": "Test run",
   "qa-mate:field-data": "Field test data",
   "qa-mate:chat": "Chat",
+  "qa-mate:run-history": "Test run history",
+  "qa-mate:bug-history": "Bug report history",
 } as const;
 
 export type DataKey = keyof typeof DATA_NAMES;

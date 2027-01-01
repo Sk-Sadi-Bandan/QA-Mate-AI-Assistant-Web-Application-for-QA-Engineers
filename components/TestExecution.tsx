@@ -2,12 +2,14 @@
 
 import { askConfirm } from "@/components/ConfirmDialog";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ModuleHeader from "@/components/ModuleHeader";
 import RunReport from "@/components/RunReport";
 import { CHECKLIST_KEY, type ChecklistItem } from "@/lib/checklist";
 import { useStored } from "@/lib/client";
 import { sendTo } from "@/lib/handoff";
+import { archiveRun, worthSaving } from "@/lib/history";
 import { RUN_KEY, STATUSES, countRun, runFromChecklist, runFromTestCases, type Run, type RunItem, type Status } from "@/lib/run";
 import type { TestCase } from "@/lib/testcase";
 
@@ -50,7 +52,14 @@ export default function TestExecution() {
 
   async function start(next: Run) {
     if (next.items.length === 0) return;
-    if (run && !(await askConfirm("This will replace your current test run and its results. Continue?", { action: "Replace" }))) return;
+    const message = worthSaving(run)
+      ? "Your current test run will be saved to History and replaced. Continue?"
+      : "This will replace your current test run. Continue?";
+    if (run && !(await askConfirm(message, { action: "Replace" }))) return;
+    if (!archiveRun(run)) {
+      await askConfirm("Could not save the current run to History because the browser storage is full. Delete some history first.", { action: "OK", hideCancel: true });
+      return;
+    }
     setRun(next);
     setFilter("All");
     setTab("run");
@@ -64,7 +73,7 @@ export default function TestExecution() {
     try {
       hasReport = !!localStorage.getItem("qa-mate:bug-report");
     } catch {}
-    if (hasReport && !(await askConfirm("This will replace your current bug report. Continue?", { action: "Replace" }))) return;
+    if (hasReport && !(await askConfirm("Your current bug report will be saved to History and replaced. Continue?", { action: "Replace" }))) return;
     const notes = [
       `Failed test ${item.id}: ${item.title}`,
       item.note && `Actual result: ${item.note}`,
@@ -80,7 +89,7 @@ export default function TestExecution() {
   }
 
   async function deleteRun() {
-    if (await askConfirm("Delete this test run and its results?", { action: "Delete", danger: true })) setRun(null);
+    if (await askConfirm("Delete this test run and its results? It will not be saved to History.", { action: "Delete", danger: true })) setRun(null);
   }
 
   const counts = run ? countRun(run.items) : null;
@@ -105,6 +114,9 @@ export default function TestExecution() {
         {!sources.testCases.length && !sources.checklist.length && !run && (
           <p className="text-sm text-slate-500">Create test cases or a checklist first, then come back here.</p>
         )}
+        <p className="text-xs text-slate-500">
+          Results of the run you replace are saved in <Link href="/history" className="font-medium text-indigo-700 underline">History</Link>.
+        </p>
       </section>
 
       {run && counts && (
