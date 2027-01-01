@@ -1,10 +1,12 @@
 # QA Mate
 
-QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, checklists, bug reports and UI review findings from your requirements, notes and screenshots, creates images and test data, tracks test execution with a summary report, and answers testing questions in a chat.
+QA Mate is an AI assistant web application for manual QA engineers. It writes test cases, checklists, bug reports and UI review findings from your requirements, notes and screenshots, creates images and test data, tracks test execution with a summary report, and answers testing questions in a chat. AI use has a free daily limit, and more requests can be bought through SSLCommerz (test mode).
 
 Developed by **Sheikh Sadi Bandan**.
 
 **Live app:** https://qa-mate-ai-assistant-web-applicatio.vercel.app
+
+**Source code:** https://github.com/Sk-Sadi-Bandan/QA-Mate-AI-Assistant-Web-Application-for-QA-Engineers
 
 Guests can open every feature page. A password is needed to use the features.
 
@@ -17,12 +19,13 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 - Guests can open every module and switch between its tabs, but cannot type, upload, generate or download
 - Enter the password once to use all features. It is remembered in that browser for 7 days
 - **Lock app** in the sidebar returns to guest mode
-- All API routes check the password on the server, so they cannot be called directly without it
+- The API routes check the password on the server, so features cannot be used directly without it. The only exceptions are the two addresses SSLCommerz calls after a payment, and they verify every payment with SSLCommerz
 - After 10 wrong passwords, a server instance blocks more attempts for 10 minutes
 
 ### Database
 
 - With a Neon database, your work is saved online: test cases, checklist, bug report, screenshot analysis, test run, field test data, chat and history
+- The request balance, the count for each module and the payments are stored there too
 - Open the app in another browser or device, enter the password and you see the same work
 - Work already saved in your browser is uploaded the first time, so nothing is lost
 - The sidebar shows **Saved to database**, **Saving...**, or **Not saved to database** with a **Retry** button
@@ -118,7 +121,7 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 
 Pass rate = passed tests ÷ executed tests (Pass, Fail and Blocked).
 
-Only the current run is saved. Starting a new run replaces it, so download the report first.
+Starting a new run replaces the current one. The old run moves to [History](#available-now-history) if it has any result, note or summary.
 
 ### Available now: Test Data Generator
 
@@ -147,12 +150,49 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 - Answers are in English. Copy any answer or clear the chat
 - The last 60 messages stay saved
 
+### Available now: Billing, free limit and payment
+
+- The whole app shares one limit: **2 free AI requests per day**. They renew at midnight, Bangladesh time
+- **10 BDT** buys **4 extra requests** through SSLCommerz. Bought requests do not expire and are used after the free ones
+- One request is one AI action: generating, analyzing, asking, creating an AI image, or writing a report summary. The summary written automatically when you open a report also counts
+- A request that fails is not counted. Downloads, dummy data and Image Tools editing are free
+- The sidebar shows how many requests are left. When none are left, a popup opens with **Buy more**
+- The **Billing** page shows one box for each free and bought request, and the time until the free ones renew
+- It shows how many requests each module has used, in total and today. Report summaries and report questions are counted under Test Execution
+- In test mode it also shows the test card details
+- The last 10 payments are listed with their status: Paid, Not completed, On hold, Failed or Cancelled
+- A payment is added only after the server confirms it with SSLCommerz, and only once
+- The limit and payments need the database. Without `DATABASE_URL` there is no limit
+
+SSLCommerz does not accept payments below 10 BDT.
+
+#### Settings (optional)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `FREE_REQUESTS_PER_DAY` | `2` | Free AI requests each day |
+| `PACK_PRICE_BDT` | `10` | Price of one pack in taka, 10 or more |
+| `PACK_REQUESTS` | `4` | Requests in one pack |
+
+Restart the app, or redeploy on Vercel, after changing them.
+
+#### Test a payment
+
+Open **Billing**, click **Pay 10 BDT**, and on the SSLCommerz sandbox page use a test card. No real money is taken.
+
+| Field | Value |
+|---|---|
+| VISA card number | `4111111111111111` |
+| Expiry | Any future date |
+| CVV | `111` |
+| OTP | `111111` or `123456` |
+
 ### Coming soon
 
 | Feature | What it will do |
 |---|---|
 | User accounts | A separate account and saved work for each user |
-| Free usage limit | Limit how much each user can use for free |
+| Per-user limit | Give each user a separate free limit and balance (needs user accounts) |
 
 ## API keys and services
 
@@ -163,6 +203,7 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 | Google Gemini API | Test cases, checklists, bug reports, screenshot analysis, report summary, field test data, QA chat | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
 | Cloudflare Workers AI (Account ID and API token) | AI image generation | [Cloudflare dashboard](https://dash.cloudflare.com): https://dash.cloudflare.com |
 | Neon (PostgreSQL), optional | Saving your work online | [Neon console](https://console.neon.tech): https://console.neon.tech |
+| SSLCommerz Sandbox (Store ID and Store Password), optional | Test payments | [SSLCommerz sandbox registration](https://developer.sslcommerz.com/registration/): https://developer.sslcommerz.com/registration/ |
 | Vercel (Hobby plan) | Hosting the live app | [Vercel](https://vercel.com): https://vercel.com |
 
 How to get the Gemini key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
@@ -185,12 +226,59 @@ How to get the Neon connection string:
 
 You do not need to create any table. The app creates it on first use.
 
+#### Neon: tables and viewing your data
+
+| Table | What it holds |
+|---|---|
+| `app_data` | Saved work, one row for each module, as JSON |
+| `usage_days` | Free requests used each day |
+| `usage_modules` | Requests used by each module each day |
+| `app_credits` | Bought requests left |
+| `payments` | Payments and their status |
+
+To see the data, open https://console.neon.tech, choose your project, open **SQL Editor** and run a query:
+
+```sql
+-- saved work: which items exist and when they changed
+SELECT key, updated_at FROM app_data ORDER BY key;
+
+-- one item in readable form
+SELECT jsonb_pretty(value::jsonb) FROM app_data WHERE key = 'qa-mate:test-cases';
+
+-- usage and payments
+SELECT * FROM usage_days ORDER BY day DESC;
+SELECT * FROM usage_modules ORDER BY day DESC, module;
+SELECT balance FROM app_credits;
+SELECT tran_id, amount, requests, status, created_at FROM payments ORDER BY created_at DESC;
+```
+
+Other keys for `app_data`: `qa-mate:checklist`, `qa-mate:bug-report`, `qa-mate:analysis`, `qa-mate:run`, `qa-mate:field-data`, `qa-mate:chat`, `qa-mate:run-history` and `qa-mate:bug-history`.
+
+How to get the SSLCommerz sandbox store:
+
+1. Open https://developer.sslcommerz.com/registration/ and click **Create Account**.
+2. Fill in your application URL, business name, email and account details.
+3. Check your email for the **Store ID** and **Store Password**. Check the spam folder too.
+
+#### SSLCommerz: important links and notes
+
+| Item | Value |
+|---|---|
+| Developer documentation | https://developer.sslcommerz.com/doc/v4/ |
+| Sandbox registration | https://developer.sslcommerz.com/registration/ |
+| Sandbox (test) server, used by this app | https://sandbox.sslcommerz.com |
+| Live account registration, for real money | https://signup.sslcommerz.com/register |
+
+- The app builds the success, fail, cancel and IPN addresses itself, so you do not need to enter them
+- IPN tells the server about a payment even if the browser is closed. It cannot reach `localhost`, so it works only on the live app
+- Keep the Store Password private. It is used only on the server
+- Set `SSLCOMMERZ_SANDBOX=false` only with a live store ID and password
+
 ### Needed later (planned features, not used yet)
 
 | Service | Will be used for | URL |
 |---|---|---|
 | Clerk | Login and signup | https://dashboard.clerk.com |
-| SSLCommerz Sandbox | Test payments | https://developer.sslcommerz.com/registration/ |
 
 > Never commit or share your API keys. `.env.local` is listed in `.gitignore`, so it is not pushed to GitHub.
 
@@ -207,6 +295,8 @@ You do not need to create any table. The app creates it on first use.
 | Validation | Zod 4 |
 | Excel export | ExcelJS |
 | Database | Neon PostgreSQL (`@neondatabase/serverless`) |
+| Payment | SSLCommerz (sandbox) |
+| Hosting | Vercel |
 | Icons | Custom SVG icons |
 | Editor | Visual Studio Code |
 | Version control | Git and GitHub |
@@ -220,6 +310,8 @@ You do not need to create any table. The app creates it on first use.
 - A Google account for the Gemini API key
 - A free Cloudflare account for AI image generation
 - A free Neon account, if you want the database
+- A free SSLCommerz sandbox account, if you want to test payments
+- A free Vercel account, if you want to put the app online
 
 ### Software to download and install
 
@@ -281,7 +373,15 @@ CLOUDFLARE_ACCOUNT_ID=your_account_id_here
 CLOUDFLARE_API_TOKEN=your_token_here
 APP_PASSWORD=
 DATABASE_URL=your_neon_connection_string
+SSLCOMMERZ_STORE_ID=your_store_id
+SSLCOMMERZ_STORE_PASSWORD=your_store_password
+SSLCOMMERZ_SANDBOX=true
+FREE_REQUESTS_PER_DAY=2
+PACK_PRICE_BDT=10
+PACK_REQUESTS=4
 ```
+
+The three SSLCommerz lines are only needed for payments, and the last three lines only change the limit and the pack. See [Settings](#settings-optional).
 
 `DATABASE_URL` is optional. Leave it empty to save in the browser only. If your computer and the live app use the same value, they share the same work.
 
@@ -314,6 +414,8 @@ Check that `.env.local` is **not** listed by `git status`. Your keys must never 
 
 ### 2. Create a Vercel account
 
+After you sign in, your projects are at https://vercel.com/dashboard.
+
 1. Open https://vercel.com/signup
 2. Choose **Hobby** and then **Continue with GitHub**.
 3. Authorize Vercel, and verify your phone number if asked.
@@ -345,6 +447,12 @@ Open **Environment Variables** and add:
 | `CLOUDFLARE_API_TOKEN` | Your Cloudflare API token |
 | `APP_PASSWORD` | A password you choose, 12 or more characters |
 | `DATABASE_URL` | Your Neon connection string (optional) |
+| `SSLCOMMERZ_STORE_ID` | Your sandbox Store ID (optional) |
+| `SSLCOMMERZ_STORE_PASSWORD` | Your sandbox Store Password (optional) |
+| `SSLCOMMERZ_SANDBOX` | `true` for test payments |
+| `FREE_REQUESTS_PER_DAY` | Free AI requests each day (optional, default `2`) |
+| `PACK_PRICE_BDT` | Pack price in taka (optional, default `10`) |
+| `PACK_REQUESTS` | Requests in one pack (optional, default `4`) |
 
 Tip: copy all lines of your `.env.local` and paste them into the first **Key** box to fill every row at once. Do not add quotes or spaces.
 
@@ -362,7 +470,7 @@ If `APP_PASSWORD` is missing online, all features stay locked.
 
 If you turned on **Vercel Authentication** with **All Deployments** (under **Security** > **Deployment Protection**), guests cannot open the site. Set it back to **Standard Protection**.
 
-Share the password only with people you trust, because they use your API limit. To change it, edit `APP_PASSWORD` and redeploy. This also locks every browser again.
+Share the password only with people you trust, because they use your API limit and your request balance. To change it, edit `APP_PASSWORD` and redeploy. This also locks every browser again.
 
 ### 7. Test the live app
 
@@ -372,6 +480,7 @@ Share the password only with people you trust, because they use your API limit. 
 - Generate an AI image
 - Create test data and ask a question in QA Chat
 - Check that the sidebar shows **Saved to database**
+- Open **Billing**, make a test payment and check that the requests are added
 
 Without a database, data saved on `localhost` does not appear on the live site, because the browser keeps data separately for each address.
 
@@ -393,6 +502,9 @@ Without a database, data saved on `localhost` does not appear on the live site, 
 | A key is rejected | Copy the value again, save it and redeploy |
 | The sidebar shows `Saved in this browser only` | Add `DATABASE_URL` and redeploy |
 | The sidebar shows `Not saved to database` | Check `DATABASE_URL` and the Neon project, then click **Retry** |
+| `Payment is not set up` | Add both SSLCommerz store variables and redeploy |
+| `Could not open the payment page` | Check the Store ID and Store Password, and that `SSLCOMMERZ_SANDBOX` is `true` for a sandbox store |
+| The Billing page says `Payment not checked yet` | Do not pay again. Check `DATABASE_URL` and the store variables, then look at the payment history after a few minutes |
 | Uploading large screenshots fails | Use fewer or smaller screenshots. Vercel limits each request to 4.5 MB |
 
 ## Useful commands
@@ -410,30 +522,33 @@ Without a database, data saved on `localhost` does not appear on the live site, 
 |---|---|
 | `GEMINI_API_KEY is missing` | Check that the file is named `.env.local` (not `.env.local.txt`), then restart the app |
 | `Gemini rejected the request` | Copy the API key again and check the model name |
-| `The free usage limit has been reached` | Try again later, or check your limits in Google AI Studio |
+| `The Gemini free limit has been reached` | Try again later, or check your limits in Google AI Studio |
+| `You have used all your AI requests` | Buy more on the Billing page, wait until the next day, or raise `FREE_REQUESTS_PER_DAY` |
+| The Billing page says there is no limit | Add `DATABASE_URL` and restart the app |
 | `Model not found` | Change `GEMINI_MODEL` in `.env.local` |
 | `Gemini is busy right now` | The app already tries other models. Wait a few minutes and try again |
 | `Saved in this browser only` | Add `DATABASE_URL` to `.env.local` and restart the app |
 | `Not saved to database` | Copy the connection string again, with no quotes and without `psql`. The terminal shows the reason |
 | `Cloudflare keys are missing` | Add both Cloudflare lines to `.env.local` and restart the app |
 | `Cloudflare rejected the keys` | Copy the token and Account ID again. Check that they are not swapped |
-| `The free daily image limit has been reached` | Try again the next day |
+| `The Cloudflare free daily image limit has been reached` | Try again the next day |
 | PowerShell says running scripts is disabled | Use `npm.cmd install` and `npm.cmd run dev` |
 | Port 3000 is already in use | Use the address shown in the terminal, such as http://localhost:3001 |
 
 ## Project structure
 
 ```
-app/            Pages and API routes
+app/            Pages and API routes (payment routes are in app/api/pay)
 proxy.ts        Password check for the API routes
 components/     Sidebar, icons, image picker and the screen for each module
-lib/            AI calls, data format, export, database and browser sync
+lib/            AI calls, data format, export, database, browser sync, usage limit and payment
 .env.example    Sample environment file
 ```
 
 ## Important notes
 
-- There are no user accounts. Everyone who knows the password shares your API limit, so use a long password.
+- There are no user accounts. Everyone who knows the password shares your API limit, balance and payment history, so use a long password.
+- Payments run in SSLCommerz sandbox (test) mode. Taking real money needs a live merchant account from SSLCommerz, and a Vercel plan that allows commercial use.
 - With a free Gemini key, Google may use what you send to improve its products. Do not paste or upload real or confidential client data, including in screenshots.
 - AI can make mistakes. Review every test case, checklist, report summary, test value and chat answer before using it.
 - Without a database, your work is stored only in your browser, and clearing browser data deletes it. With a database, it is also stored in your Neon project, and a copy stays in each browser that used it.

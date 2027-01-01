@@ -1,11 +1,12 @@
 import { fail, readBody } from "@/lib/ai-api";
+import { metered } from "@/lib/billing";
 import { IMAGE_STYLES, imageRequestSchema } from "@/lib/image-request";
 
 export const maxDuration = 90;
 
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
-export async function POST(request: Request) {
+export const POST = metered(async (request) => {
   const body = await readBody(request, imageRequestSchema);
   if (body instanceof Response) return body;
 
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       if (response.status === 401 || response.status === 403) {
         return fail("Cloudflare rejected the keys. Check the API token and the Account ID.", 502);
       }
-      if (response.status === 429) return fail("The free daily image limit has been reached. Try again tomorrow.", 429);
+      if (response.status === 429) return fail("The Cloudflare free daily image limit has been reached. Try again tomorrow.", 429);
       if (response.status === 400) return fail("Cloudflare could not use this description. Try different words.", 400);
       return fail("The image service is busy. Please try again shortly.", 503);
     }
@@ -45,4 +46,4 @@ export async function POST(request: Request) {
     console.error("Image generation failed:", error);
     return fail("Could not reach the image service. Check your internet connection and try again.", 502);
   }
-}
+});

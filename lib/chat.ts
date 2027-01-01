@@ -13,8 +13,8 @@ const messageSchema = z.object({ role: z.enum(["user", "model"]), text: z.string
 export const chatRequestSchema = z
   .object({ messages: z.array(messageSchema).min(1).max(CONTEXT_MESSAGES) })
   .refine((body) => {
-    const last = body.messages.at(-1)!;
-    return last.role === "user" && last.text.trim().length > 0 && last.text.length <= MAX_QUESTION;
+    const last = body.messages.at(-1);
+    return !!last && last.role === "user" && last.text.trim().length > 0 && last.text.length <= MAX_QUESTION;
   }, { message: "Write a question of up to 4,000 characters." });
 
 export const chatAiSchema = z.object({ answer: z.string() });

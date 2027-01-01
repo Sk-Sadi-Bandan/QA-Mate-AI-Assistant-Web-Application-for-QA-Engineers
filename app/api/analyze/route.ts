@@ -1,5 +1,6 @@
 import type { Part } from "@google/genai";
 import { askAi, readBody } from "@/lib/ai-api";
+import { metered } from "@/lib/billing";
 import { analysisSchema, analyzeRequestSchema } from "@/lib/report";
 
 export const maxDuration = 120;
@@ -23,7 +24,7 @@ Rules:
 ${COMMON_RULES}`,
 };
 
-export async function POST(request: Request) {
+export const POST = metered(async (request) => {
   const body = await readBody(request, analyzeRequestSchema);
   if (body instanceof Response) return body;
 
@@ -39,4 +40,4 @@ export async function POST(request: Request) {
   const result = await askAi(analysisSchema, PROMPTS[mode], parts);
   if (result instanceof Response) return result;
   return Response.json({ analysis: result.data, fallbackModel: result.fallbackModel });
-}
+});
