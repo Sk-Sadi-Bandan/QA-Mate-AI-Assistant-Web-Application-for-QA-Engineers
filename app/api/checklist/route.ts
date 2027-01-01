@@ -1,4 +1,5 @@
 import { askAi, fail, readBody } from "@/lib/ai-api";
+import { metered } from "@/lib/billing";
 import { checklistAiSchema, checklistRequestSchema, type ChecklistItem } from "@/lib/checklist";
 
 export const maxDuration = 120;
@@ -17,7 +18,7 @@ Checklist types:
 - Functional: 20 to 30 checks covering every feature and validation.
 - UI/UX: 15 to 25 checks of layout, text, states, responsiveness and accessibility.`;
 
-export async function POST(request: Request) {
+export const POST = metered(async (request) => {
   const body = await readBody(request, checklistRequestSchema);
   if (body instanceof Response) return body;
 
@@ -40,4 +41,4 @@ export async function POST(request: Request) {
 
   if (items.length === 0) return fail("No checklist items were returned. Please try again.", 502);
   return Response.json({ items, fallbackModel: result.fallbackModel });
-}
+});

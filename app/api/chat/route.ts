@@ -1,4 +1,5 @@
 import { askAi, readBody } from "@/lib/ai-api";
+import { metered } from "@/lib/billing";
 import { MAX_ANSWER, chatAiSchema, chatRequestSchema } from "@/lib/chat";
 
 export const maxDuration = 120;
@@ -13,7 +14,7 @@ Rules:
 - Only help with testing that the user is authorised to do.
 - If you are not sure about something, say so instead of guessing.`;
 
-export async function POST(request: Request) {
+export const POST = metered(async (request) => {
   const body = await readBody(request, chatRequestSchema);
   if (body instanceof Response) return body;
 
@@ -24,4 +25,4 @@ export async function POST(request: Request) {
   if (result instanceof Response) return result;
 
   return Response.json({ answer: result.data.answer.slice(0, MAX_ANSWER), fallbackModel: result.fallbackModel });
-}
+});

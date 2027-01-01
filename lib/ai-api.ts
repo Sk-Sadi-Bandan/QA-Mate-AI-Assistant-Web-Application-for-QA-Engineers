@@ -36,7 +36,7 @@ export async function askAi<T>(schema: z.ZodType<T>, systemInstruction: string, 
   } catch (error) {
     console.error("AI request failed:", error);
     if (error instanceof ApiError) {
-      if (error.status === 429) return fail("The free usage limit has been reached. Please try again later.", 429);
+      if (error.status === 429) return fail("The Gemini free limit has been reached. Please try again later.", 429);
       if ([400, 401, 403].includes(error.status)) {
         return fail("Gemini rejected the request. Check your API key and model name (details are in the terminal).", 502);
       }

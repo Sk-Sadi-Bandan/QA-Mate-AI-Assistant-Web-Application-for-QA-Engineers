@@ -3,6 +3,7 @@ import { AccessProvider, GuestGate } from "@/components/Access";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Sidebar from "@/components/Sidebar";
 import { SyncGate } from "@/components/Sync";
+import { LimitDialog } from "@/components/Usage";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "QA Mate", description: "AI helper for manual QA testers" };
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <SyncGate>{children}</SyncGate>
             </GuestGate>
           </main>
+          <LimitDialog />
         </AccessProvider>
         <ConfirmDialog />
       </body>
