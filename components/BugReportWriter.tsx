@@ -6,6 +6,7 @@ import ImagePicker from "@/components/ImagePicker";
 import ModuleHeader from "@/components/ModuleHeader";
 import { postJson, useStored } from "@/lib/client";
 import { takeFor } from "@/lib/handoff";
+import { writeStored } from "@/lib/sync";
 import {
   MAX_IMAGES,
   REPORT_PRIORITIES,
@@ -43,7 +44,7 @@ export default function BugReportWriter() {
     setImages(data.images);
     setEnvironment(data.environment ?? "");
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      writeStored(STORAGE_KEY, null);
     } catch {}
     setReport(null);
   }, [setReport]);

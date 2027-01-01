@@ -37,7 +37,11 @@ export default function ImageTools() {
       <div hidden={tab !== "ai"}>
         <ImageGenerator
           image={image}
-          onImage={setImage}
+          // notun AI chobi nijei Test Image Maker e boshe
+          onImage={(url) => {
+            setImage(url);
+            setPhoto(url);
+          }}
           onUse={() => {
             setPhoto(image);
             setTab("maker");
@@ -45,7 +49,7 @@ export default function ImageTools() {
         />
       </div>
       <div hidden={tab !== "maker"}>
-        <TestImageMaker photo={photo} onRemovePhoto={() => setPhoto("")} />
+        <TestImageMaker photo={photo} aiImage={image} onUsePhoto={() => setPhoto(image)} onRemovePhoto={() => setPhoto("")} />
       </div>
     </div>
   );

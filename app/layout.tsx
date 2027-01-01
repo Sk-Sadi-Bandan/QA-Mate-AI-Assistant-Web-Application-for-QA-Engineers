@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AccessProvider, GuestGate } from "@/components/Access";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Sidebar from "@/components/Sidebar";
+import { SyncGate } from "@/components/Sync";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "QA Mate", description: "AI helper for manual QA testers" };
@@ -13,7 +14,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AccessProvider>
           <Sidebar />
           <main className="min-w-0 flex-1 p-4 md:p-8">
-            <GuestGate>{children}</GuestGate>
+            <GuestGate>
+              <SyncGate>{children}</SyncGate>
+            </GuestGate>
           </main>
         </AccessProvider>
         <ConfirmDialog />

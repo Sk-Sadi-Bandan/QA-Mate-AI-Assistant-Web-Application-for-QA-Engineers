@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { checkLocked } from "./events";
+import { writeStored } from "./sync";
 
-/** API password chaile (401) ei event jay */
-export const LOCKED_EVENT = "qa-mate:locked";
-
-export function checkLocked(response: Response) {
-  if (response.status === 401) window.dispatchEvent(new Event(LOCKED_EVENT));
-}
+export { LOCKED_EVENT, checkLocked } from "./events";
 
 export async function postJson(url: string, body: unknown) {
   const response = await fetch(url, {
@@ -61,8 +58,7 @@ export function useStored<T>(key: string) {
   useEffect(() => {
     if (!loaded) return;
     try {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify(value));
+      writeStored(key, value === null ? null : JSON.stringify(value));
     } catch {}
   }, [key, value, loaded]);
 

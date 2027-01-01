@@ -97,6 +97,7 @@ export default function ImageGenerator({ image, onImage, onUse }: Props) {
             <button className="button" onClick={() => download("png")}>Download PNG</button>
             <button className="button" onClick={onUse}>Use in Test Image Maker</button>
           </div>
+          <p className="text-center text-xs text-slate-500">This image is also set as the background in Test Image Maker.</p>
         </section>
       )}
     </div>

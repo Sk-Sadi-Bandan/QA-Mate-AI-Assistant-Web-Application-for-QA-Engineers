@@ -25,6 +25,8 @@ export default function ScreenshotAnalyzer() {
   const [mode, setMode] = useState<"inspect" | "compare">("inspect");
   const [design, setDesign] = useState<ImageInput[]>([]);
   const [actual, setActual] = useState<ImageInput[]>([]);
+  // compare mode e kon box e Ctrl+V jabe; user na bachle khali box ta
+  const [picked, setPicked] = useState<"design" | "actual" | null>(null);
   const [context, setContext] = useState("");
   const [analysis, setAnalysis] = useStored<Analysis>("qa-mate:analysis");
   const [loading, setLoading] = useState(false);
@@ -34,6 +36,13 @@ export default function ScreenshotAnalyzer() {
 
   const comparing = mode === "compare";
   const ready = actual.length === 1 && (!comparing || design.length === 1);
+  const pasteTarget = picked ?? (design.length === 0 ? "design" : "actual");
+
+  // image boshle bachai muche jay, jate porer paste khali box e jay
+  function changeImages(set: (images: ImageInput[]) => void, images: ImageInput[]) {
+    set(images);
+    setPicked(null);
+  }
 
   async function analyze(event: React.FormEvent) {
     event.preventDefault();
@@ -98,15 +107,24 @@ export default function ScreenshotAnalyzer() {
 
         <div className={comparing ? "grid gap-4 lg:grid-cols-2" : ""}>
           {comparing && (
-            <ImagePicker label="Design (expected)" images={design} max={1} onChange={setDesign} onError={setError} acceptsPaste={design.length === 0} />
+            <ImagePicker
+              label="Design (expected)"
+              images={design}
+              max={1}
+              onChange={(images) => changeImages(setDesign, images)}
+              onError={setError}
+              acceptsPaste={pasteTarget === "design"}
+              onSelect={() => setPicked("design")}
+            />
           )}
           <ImagePicker
             label={comparing ? "Actual screenshot" : "Screenshot"}
             images={actual}
             max={1}
-            onChange={setActual}
+            onChange={(images) => changeImages(setActual, images)}
             onError={setError}
-            acceptsPaste={!comparing || design.length === 1}
+            acceptsPaste={!comparing || pasteTarget === "actual"}
+            onSelect={comparing ? () => setPicked("actual") : undefined}
           />
         </div>
 

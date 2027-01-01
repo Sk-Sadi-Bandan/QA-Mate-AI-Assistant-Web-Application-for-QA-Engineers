@@ -20,6 +20,19 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 - All API routes check the password on the server, so they cannot be called directly without it
 - After 10 wrong passwords, a server instance blocks more attempts for 10 minutes
 
+### Database
+
+- With a Neon database, your work is saved online: test cases, checklist, bug report, screenshot analysis, test run, field test data and chat
+- Open the app in another browser or device, enter the password and you see the same work
+- Work already saved in your browser is uploaded the first time, so nothing is lost
+- The sidebar shows **Saved to database**, **Saving...**, or **Not saved to database** with a **Retry** button
+- If the database is not reachable, work stays in the browser and is uploaded later
+- If a browser and the database have different work, the app asks which copy to keep
+- This is one shared workspace: everyone who knows the password sees and changes the same work
+- Refresh the page to see changes made on another device. If two devices change the same item, the later save wins
+- Guests cannot read the database
+- Without `DATABASE_URL`, the app still works and saves in the browser only
+
 ### Available now: Test Case Generator
 
 - Generate test cases from a requirement or user story, with an optional module name
@@ -28,7 +41,7 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 - Each test case has an ID, title, type, priority, preconditions, steps, test data and expected result
 - Edit any cell, add a row, delete a row or clear all
 - Download as **Excel** (with Actual Result and Status columns) or **CSV**
-- Test cases stay saved in your browser after a page refresh
+- Test cases stay saved after a page refresh
 - **Start Execution** turns the test cases into a test run
 - Automatically retries and switches to another Gemini model when one is busy
 
@@ -43,6 +56,7 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 ### Available now: Screenshot Analyzer
 
 - Find UI bugs in one screenshot, or compare the design with the actual screen
+- Paste with **Ctrl+V**. In compare mode, click the **Design** or **Actual** box first to choose where to paste. The selected box is highlighted, and a new image replaces the old one
 - Each finding has a severity, category, location and suggestion
 - Create a bug report from a finding in one click
 - Send the screen description to the Test Case Generator
@@ -52,14 +66,14 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 **AI Image Generator**
 
 - Create dummy photos, illustrations or UI mockups from a description (1024 x 1024)
-- Download as JPG or PNG, or use it in the Test Image Maker, where the whole picture is fitted with no text on it
+- Download as JPG or PNG. A new image is also set as the background in the Test Image Maker, where the whole picture is fitted with no text on it. Use **Remove** for a plain test image, and **Use AI image** to bring it back
 
 **Test Image Maker** (works in your browser, no API key needed)
 
 - Choose width, height and format: PNG, JPG, WEBP or BMP
 - Preview every created image, open it in full size and download it
 - Set an exact file size, up to 50 MB (1 KB = 1,024 bytes)
-- Boundary set for upload limits: 1 byte below, exact and 1 byte above
+- Boundary set for upload limits: 1 byte below, exact and 1 byte above. Enter the upload limit as the file size
 - Invalid files for negative testing: an empty file and a text file renamed to .jpg
 
 ### Available now: Checklist Generator
@@ -82,7 +96,7 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 
 Pass rate = passed tests ÷ executed tests (Pass, Fail and Blocked).
 
-The current run is saved in your browser only. Starting a new run replaces it, so download the report first.
+Only the current run is saved. Starting a new run replaces it, so download the report first.
 
 ### Available now: Test Data Generator
 
@@ -109,7 +123,7 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 - Press Enter to send and Shift+Enter for a new line
 - Follow-up questions work, because recent messages are sent with each question
 - Answers are in English. Copy any answer or clear the chat
-- The last 60 messages stay saved in your browser
+- The last 60 messages stay saved
 
 ### Coming soon
 
@@ -126,6 +140,7 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 |---|---|---|
 | Google Gemini API | Test cases, checklists, bug reports, screenshot analysis, report summary, field test data, QA chat | [Google AI Studio](https://aistudio.google.com/apikey): https://aistudio.google.com/apikey |
 | Cloudflare Workers AI (Account ID and API token) | AI image generation | [Cloudflare dashboard](https://dash.cloudflare.com): https://dash.cloudflare.com |
+| Neon (PostgreSQL), optional | Saving your work online | [Neon console](https://console.neon.tech): https://console.neon.tech |
 | Vercel (Hobby plan) | Hosting the live app | [Vercel](https://vercel.com): https://vercel.com |
 
 How to get the Gemini key: sign in with a Google account, open the link, click **Create API key** (or use the existing one) and copy it.
@@ -139,12 +154,20 @@ How to get the Cloudflare values:
 
 Cloudflare gives a free daily allowance. When it is used up, image generation works again the next day.
 
+How to get the Neon connection string:
+
+1. Open https://console.neon.tech/signup and sign up with GitHub, Google or email. The Free plan needs no credit card.
+2. Create a project. Keep only **Postgres database** turned on. Choose **AWS US East 1 (N. Virginia)**, which is close to Vercel's default region. The region cannot be changed later.
+3. Click **Connect**, keep **Connection pooling** on, and click **Copy snippet**.
+4. Use it as `DATABASE_URL`. It contains the database password, so keep it private.
+
+You do not need to create any table. The app creates it on first use.
+
 ### Needed later (planned features, not used yet)
 
 | Service | Will be used for | URL |
 |---|---|---|
 | Clerk | Login and signup | https://dashboard.clerk.com |
-| Neon (PostgreSQL) | Database | https://neon.com |
 | SSLCommerz Sandbox | Test payments | https://developer.sslcommerz.com/registration/ |
 
 > Never commit or share your API keys. `.env.local` is listed in `.gitignore`, so it is not pushed to GitHub.
@@ -161,6 +184,7 @@ Cloudflare gives a free daily allowance. When it is used up, image generation wo
 | Test images | Browser Canvas |
 | Validation | Zod 4 |
 | Excel export | ExcelJS |
+| Database | Neon PostgreSQL (`@neondatabase/serverless`) |
 | Icons | Custom SVG icons |
 | Editor | Visual Studio Code |
 | Version control | Git and GitHub |
@@ -173,6 +197,7 @@ Cloudflare gives a free daily allowance. When it is used up, image generation wo
 - A modern browser such as Google Chrome
 - A Google account for the Gemini API key
 - A free Cloudflare account for AI image generation
+- A free Neon account, if you want the database
 
 ### Software to download and install
 
@@ -182,7 +207,7 @@ Cloudflare gives a free daily allowance. When it is used up, image generation wo
 | Git | Yes, to clone the project | https://git-scm.com/downloads |
 | Visual Studio Code | Recommended | https://code.visualstudio.com |
 
-No database needs to be installed.
+No database needs to be installed, because Neon runs online.
 
 ## Installation (Windows)
 
@@ -233,7 +258,10 @@ GEMINI_MODEL=gemini-3.8-flash
 CLOUDFLARE_ACCOUNT_ID=your_account_id_here
 CLOUDFLARE_API_TOKEN=your_token_here
 APP_PASSWORD=
+DATABASE_URL=your_neon_connection_string
 ```
+
+`DATABASE_URL` is optional. Leave it empty to save in the browser only. If your computer and the live app use the same value, they share the same work.
 
 `APP_PASSWORD` is optional on your own computer. If it is empty, `npm run dev` asks for no password. It is required when you run `npm start` or deploy the app.
 
@@ -249,7 +277,7 @@ Open http://localhost:3000 in your browser. Press `Ctrl + C` in the terminal to 
 
 ## Deployment on Vercel
 
-The app runs on Vercel's free Hobby plan, which is for personal, non-commercial use. No database or `vercel.json` file is needed.
+The app runs on Vercel's free Hobby plan, which is for personal, non-commercial use. No `vercel.json` file is needed.
 
 ### 1. Push the latest code to GitHub
 
@@ -294,6 +322,7 @@ Open **Environment Variables** and add:
 | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID |
 | `CLOUDFLARE_API_TOKEN` | Your Cloudflare API token |
 | `APP_PASSWORD` | A password you choose, 12 or more characters |
+| `DATABASE_URL` | Your Neon connection string (optional) |
 
 Tip: copy all lines of your `.env.local` and paste them into the first **Key** box to fill every row at once. Do not add quotes or spaces.
 
@@ -319,8 +348,9 @@ Share the password only with people you trust, because they use your API limit. 
 - Analyze a screenshot
 - Generate an AI image
 - Create test data and ask a question in QA Chat
+- Check that the sidebar shows **Saved to database**
 
-Data saved on `localhost` does not appear on the live site, because the browser keeps data separately for each address.
+Without a database, data saved on `localhost` does not appear on the live site, because the browser keeps data separately for each address.
 
 ### Updating the live app
 
@@ -338,6 +368,8 @@ Data saved on `localhost` does not appear on the live site, because the browser 
 | `The app password is not set up on the server` | Add `APP_PASSWORD` and redeploy |
 | `Wrong password` after changing it | Redeploy, so the new value is used |
 | A key is rejected | Copy the value again, save it and redeploy |
+| The sidebar shows `Saved in this browser only` | Add `DATABASE_URL` and redeploy |
+| The sidebar shows `Not saved to database` | Check `DATABASE_URL` and the Neon project, then click **Retry** |
 | Uploading large screenshots fails | Use fewer or smaller screenshots. Vercel limits each request to 4.5 MB |
 
 ## Useful commands
@@ -358,6 +390,8 @@ Data saved on `localhost` does not appear on the live site, because the browser 
 | `The free usage limit has been reached` | Try again later, or check your limits in Google AI Studio |
 | `Model not found` | Change `GEMINI_MODEL` in `.env.local` |
 | `Gemini is busy right now` | The app already tries other models. Wait a few minutes and try again |
+| `Saved in this browser only` | Add `DATABASE_URL` to `.env.local` and restart the app |
+| `Not saved to database` | Copy the connection string again, with no quotes and without `psql`. The terminal shows the reason |
 | `Cloudflare keys are missing` | Add both Cloudflare lines to `.env.local` and restart the app |
 | `Cloudflare rejected the keys` | Copy the token and Account ID again. Check that they are not swapped |
 | `The free daily image limit has been reached` | Try again the next day |
@@ -370,7 +404,7 @@ Data saved on `localhost` does not appear on the live site, because the browser 
 app/            Pages and API routes
 proxy.ts        Password check for the API routes
 components/     Sidebar, icons, image picker and the screen for each module
-lib/            AI calls, data format, export and module list
+lib/            AI calls, data format, export, database and browser sync
 .env.example    Sample environment file
 ```
 
@@ -379,4 +413,5 @@ lib/            AI calls, data format, export and module list
 - There are no user accounts. Everyone who knows the password shares your API limit, so use a long password.
 - With a free Gemini key, Google may use what you send to improve its products. Do not paste or upload real or confidential client data, including in screenshots.
 - AI can make mistakes. Review every test case, checklist, report summary, test value and chat answer before using it.
-- Test cases, checklists, bug reports, test runs, field test data and chat messages are stored in your browser. Clearing browser data deletes them.
+- Without a database, your work is stored only in your browser, and clearing browser data deletes it. With a database, it is also stored in your Neon project, and a copy stays in each browser that used it.
+- **Lock app** does not remove the copy kept in that browser. Clear the browser data on a shared computer.

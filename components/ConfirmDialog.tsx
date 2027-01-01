@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Options = { action?: string; danger?: boolean; hideCancel?: boolean };
+type Options = { action?: string; cancel?: string; danger?: boolean; hideCancel?: boolean };
 type Request = Options & { message: string; resolve: (ok: boolean) => void };
 
 let show: ((request: Request) => void) | null = null;
@@ -49,7 +49,7 @@ export default function ConfirmDialog() {
       <form method="dialog" className="space-y-5">
         <p id="confirm-message" className="text-base font-medium">{request?.message}</p>
         <div className="flex justify-end gap-2">
-          {!request?.hideCancel && <button className="button" value="cancel">Cancel</button>}
+          {!request?.hideCancel && <button className="button" value="cancel">{request?.cancel ?? "Cancel"}</button>}
           <button
             value="ok"
             className={request?.danger ? "rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700" : "button-primary"}

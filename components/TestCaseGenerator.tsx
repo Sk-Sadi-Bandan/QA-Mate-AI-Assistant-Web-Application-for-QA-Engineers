@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ModuleHeader from "@/components/ModuleHeader";
 import { takeFor } from "@/lib/handoff";
+import { writeStored } from "@/lib/sync";
 import { runFromTestCases } from "@/lib/run";
 import { startRun } from "@/lib/start-run";
 import { CASE_TYPES, COUNTS, PRIORITIES, type TestCase } from "@/lib/testcase";
@@ -52,7 +53,7 @@ export default function TestCaseGenerator() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(testCases));
+      writeStored(STORAGE_KEY, JSON.stringify(testCases));
     } catch {}
   }, [testCases, loaded]);
 

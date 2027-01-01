@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FORMATS,
   MAX_BYTES,
@@ -17,7 +17,15 @@ type Made = { name: string; size: number; url: string; preview: boolean };
 
 const formatBytes = (bytes: number) => `${bytes.toLocaleString("en-US")} bytes`;
 
-export default function TestImageMaker({ photo, onRemovePhoto }: { photo: string; onRemovePhoto: () => void }) {
+type Props = {
+  photo: string;
+  /** AI Image Generator er shesh chobi */
+  aiImage: string;
+  onUsePhoto: () => void;
+  onRemovePhoto: () => void;
+};
+
+export default function TestImageMaker({ photo, aiImage, onUsePhoto, onRemovePhoto }: Props) {
   const [width, setWidth] = useState(800);
   const [height, setHeight] = useState(600);
   const [format, setFormat] = useState<Format>("png");
@@ -28,6 +36,13 @@ export default function TestImageMaker({ photo, onRemovePhoto }: { photo: string
   const [files, setFiles] = useState<Made[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const sizeInput = useRef<HTMLInputElement>(null);
+
+  // background bodlale purono file gulo ar thik na
+  useEffect(() => {
+    setFiles([]);
+    setError("");
+  }, [photo]);
 
   // Purono file er memory chere dewa
   useEffect(() => () => files.forEach((file) => URL.revokeObjectURL(file.url)), [files]);
@@ -97,9 +112,23 @@ export default function TestImageMaker({ photo, onRemovePhoto }: { photo: string
             </select>
           </label>
           <label>
-            Exact file size <span className="font-normal text-slate-400">(optional)</span>
+            {boundary ? "Upload limit" : "Exact file size"}{" "}
+            <span className={`font-normal ${boundary ? "text-red-600" : "text-slate-400"}`}>{boundary ? "(required)" : "(optional)"}</span>
             <span className="mt-1 flex gap-2">
-              <input type="number" className="field w-32" min={0} step="any" value={size} onChange={(e) => setSize(e.target.value)} placeholder="5" />
+              <input
+                ref={sizeInput}
+                type="number"
+                className={`field w-32 ${boundary && !size ? "border-red-400!" : ""}`}
+                required={boundary}
+                min={0}
+                step="any"
+                value={size}
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  setError("");
+                }}
+                placeholder="e.g. 5"
+              />
               <select aria-label="Size unit" className="field w-24" value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
                 {Object.keys(UNITS).map((u) => <option key={u}>{u}</option>)}
               </select>
@@ -109,9 +138,19 @@ export default function TestImageMaker({ photo, onRemovePhoto }: { photo: string
 
         <div className="space-y-2 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={boundary} onChange={(e) => setBoundary(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={boundary}
+              onChange={(e) => {
+                setBoundary(e.target.checked);
+                setError("");
+                // limit lekha na thakle oi box e niye jay
+                if (e.target.checked && !size) sizeInput.current?.focus();
+              }}
+            />
             Make a boundary set for this size (1 byte below, exact, 1 byte above)
           </label>
+          {boundary && !size && <p className="text-xs text-red-600">Type the upload limit above, for example 5 MB.</p>}
           {photo ? (
             <div className="flex max-w-xl items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
               <img src={photo} alt="AI image used as background" className="size-14 shrink-0 rounded-lg border border-white object-cover shadow-sm" />
@@ -124,10 +163,15 @@ export default function TestImageMaker({ photo, onRemovePhoto }: { photo: string
               </button>
             </div>
           ) : (
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={showLabel} onChange={(e) => setShowLabel(e.target.checked)} />
-              Write the dimensions on the image
-            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={showLabel} onChange={(e) => setShowLabel(e.target.checked)} />
+                Write the dimensions on the image
+              </label>
+              {aiImage && (
+                <button type="button" className="button" onClick={onUsePhoto}>Use AI image</button>
+              )}
+            </div>
           )}
         </div>
 
