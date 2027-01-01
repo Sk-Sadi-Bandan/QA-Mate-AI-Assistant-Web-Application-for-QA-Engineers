@@ -9,6 +9,8 @@ type Access = { status: Status; mode: string; askPassword: () => void; lock: () 
 
 const AccessContext = createContext<Access>({ status: "loading", mode: "", askPassword: () => {}, lock: () => {} });
 
+export const useAccess = () => useContext(AccessContext);
+
 export function AccessProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
   const [mode, setMode] = useState("");

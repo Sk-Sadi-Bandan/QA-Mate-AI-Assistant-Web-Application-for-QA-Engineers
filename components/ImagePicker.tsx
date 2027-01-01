@@ -12,19 +12,23 @@ type Props = {
   onError: (message: string) => void;
   /** Ctrl+V ei picker e jabe kina */
   acceptsPaste?: boolean;
+  /** dile box e click kore Ctrl+V er jayga bachai kora jay */
+  onSelect?: () => void;
 };
 
-export default function ImagePicker({ label, images, max, onChange, onError, acceptsPaste }: Props) {
+export default function ImagePicker({ label, images, max, onChange, onError, acceptsPaste, onSelect }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
   async function add(files: File[]) {
     if (files.length === 0) return;
+    // ek image er box e notun image ager ta bodle dey
+    const kept = max === 1 ? [] : images;
     try {
-      if (images.length + files.length > max) onError(`You can add up to ${max} image(s) here.`);
+      if (kept.length + files.length > max) onError(`You can add up to ${max} image(s) here.`);
       else onError("");
-      const added = await Promise.all(files.slice(0, max - images.length).map(toImageInput));
-      onChange([...images, ...added]);
+      const added = await Promise.all(files.slice(0, max - kept.length).map(toImageInput));
+      onChange([...kept, ...added]);
     } catch (e) {
       onError((e as Error).message);
     }
@@ -46,7 +50,19 @@ export default function ImagePicker({ label, images, max, onChange, onError, acc
     <div className="text-sm">
       <p className="font-medium">{label}</p>
       <div
-        className={`mt-1 flex min-h-28 flex-wrap items-center gap-3 rounded-lg border-2 border-dashed p-3 ${dragging ? "border-indigo-500 bg-indigo-50" : "border-slate-300"}`}
+        role="group"
+        aria-label={`${label} area`}
+        tabIndex={onSelect ? 0 : undefined}
+        onMouseDown={onSelect}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onSelect?.();
+          }
+        }}
+        className={`mt-1 flex min-h-28 flex-wrap items-center gap-3 rounded-lg border-2 border-dashed p-3 ${
+          dragging ? "border-indigo-500 bg-indigo-50" : onSelect && acceptsPaste ? "border-indigo-500 bg-indigo-50/50" : onSelect ? "cursor-pointer border-slate-300" : "border-slate-300"
+        }`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -82,9 +98,14 @@ export default function ImagePicker({ label, images, max, onChange, onError, acc
               Choose image
             </button>
             <span className="text-xs text-slate-400">
-              or drag and drop{acceptsPaste ? ", or paste with Ctrl+V" : ""}
+              or drag and drop{!onSelect && acceptsPaste ? ", or paste with Ctrl+V" : ""}
             </span>
           </div>
+        )}
+        {onSelect && (
+          <p className={`w-full text-xs ${acceptsPaste ? "font-medium text-indigo-700" : "text-slate-400"}`}>
+            {acceptsPaste ? "Selected: press Ctrl+V to paste here" : "Click this box, then press Ctrl+V to paste here"}
+          </p>
         )}
         <input
           ref={input}

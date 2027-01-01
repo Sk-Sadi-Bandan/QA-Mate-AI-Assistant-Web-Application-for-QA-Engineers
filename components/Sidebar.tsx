@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LockButton } from "@/components/Access";
 import Icon from "@/components/Icon";
+import { SyncStatus } from "@/components/Sync";
 import { MODULES } from "@/lib/modules";
 
 export default function Sidebar() {
@@ -37,6 +38,7 @@ export default function Sidebar() {
       </nav>
 
       <div className="mt-4 md:mt-auto">
+        <SyncStatus />
         <LockButton />
         <p className="mt-2 flex items-center justify-center gap-2 border-t border-slate-800 pt-4 text-xs text-slate-400">
           <Icon name="developer" />
