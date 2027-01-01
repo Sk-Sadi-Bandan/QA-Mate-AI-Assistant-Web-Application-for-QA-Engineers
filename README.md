@@ -22,7 +22,7 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 
 ### Database
 
-- With a Neon database, your work is saved online: test cases, checklist, bug report, screenshot analysis, test run, field test data and chat
+- With a Neon database, your work is saved online: test cases, checklist, bug report, screenshot analysis, test run, field test data, chat and history
 - Open the app in another browser or device, enter the password and you see the same work
 - Work already saved in your browser is uploaded the first time, so nothing is lost
 - The sidebar shows **Saved to database**, **Saving...**, or **Not saved to database** with a **Retry** button
@@ -39,10 +39,21 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 - Number of test cases and checklist items, run progress and pass rate
 - Current test run board: pass rate, progress, and one colored square for each test (point at or tap a square to see the test)
 - Pass, Fail, Blocked and Not Run counts, results by group, and the first 5 failed or blocked tests
-- Test cases by type and by priority
-- Other saved work as cards: latest bug report, checklist, screenshot findings, field test data and chat questions
+- **Module reports** with a tab for each module: test cases, checklist, screenshot analysis, bug report, test data and QA chat. Each tab shows charts where useful and all saved items
+- Saved work as cards: test cases, checklist, screenshot findings, latest bug report, field test data and chat questions
 - Links open each module, and guests can view the dashboard too
-- It shows the work that is saved now, not a history of earlier test runs
+- A pass rate chart of the last 10 test runs with the percentage of each run, once there are at least two
+
+### Available now: History
+
+- When you start a new test run, the old run is saved to History if it has any result, note or summary
+- When a new bug report replaces the old one, the old report is saved to History
+- The current run and report are shown first, marked **Current**
+- View the results of a run, copy it or download it as Excel
+- Compare two runs: counts, pass rate, tests that started failing and tests that were fixed. Tests are matched by group and title
+- **Reopen** moves a saved run or report back to Test Execution or Bug Report Writer, and saves the current one to History
+- **Delete run** in Test Execution and **Clear** in Bug Report Writer remove the item without saving it
+- The last 20 runs and 50 bug reports are kept, fewer if they are very large
 
 ### Available now: Test Case Generator
 

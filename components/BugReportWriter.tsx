@@ -6,6 +6,7 @@ import ImagePicker from "@/components/ImagePicker";
 import ModuleHeader from "@/components/ModuleHeader";
 import { postJson, useStored } from "@/lib/client";
 import { takeFor } from "@/lib/handoff";
+import { archiveBug, currentBug } from "@/lib/history";
 import { writeStored } from "@/lib/sync";
 import {
   MAX_IMAGES,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/report";
 
 const STORAGE_KEY = "qa-mate:bug-report";
+const HISTORY_FULL = "Could not save the old report to History because the browser storage is full. Delete some history first.";
 
 const FIELDS = [
   { key: "environment", label: "Environment", rows: 1 },
@@ -43,6 +45,11 @@ export default function BugReportWriter() {
     setNotes(data.notes);
     setImages(data.images);
     setEnvironment(data.environment ?? "");
+    // purono report muche na giye history te jay
+    if (!archiveBug(currentBug())) {
+      setError(HISTORY_FULL);
+      return;
+    }
     try {
       writeStored(STORAGE_KEY, null);
     } catch {}
@@ -55,12 +62,13 @@ export default function BugReportWriter() {
       setError("Write a short note or add a screenshot.");
       return;
     }
-    if (report && !(await askConfirm("This will replace your current bug report. Continue?", { action: "Replace" }))) return;
+    if (report && !(await askConfirm("Your current bug report will be saved to History and replaced. Continue?", { action: "Replace" }))) return;
     setError("");
     setNotice("");
     setLoading(true);
     try {
       const data = await postJson("/api/bug-report", { notes, environment, images });
+      if (!archiveBug(report)) throw new Error(HISTORY_FULL);
       setReport(data.report);
       if (data.fallbackModel) setNotice(`The main model was busy, so ${data.fallbackModel} was used.`);
     } catch (e) {
@@ -92,7 +100,7 @@ export default function BugReportWriter() {
   }
 
   async function clearReport() {
-    if (await askConfirm("Delete this bug report?", { action: "Delete", danger: true })) setReport(null);
+    if (await askConfirm("Delete this bug report? It will not be saved to History.", { action: "Delete", danger: true })) setReport(null);
   }
 
   return (

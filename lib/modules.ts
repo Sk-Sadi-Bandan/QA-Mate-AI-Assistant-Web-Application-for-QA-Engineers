@@ -10,4 +10,5 @@ export const MODULES = {
   execution: { name: "Test Execution", icon: "execution", href: "/execution" },
   testData: { name: "Test Data Generator", icon: "testData", href: "/test-data" },
   chat: { name: "QA Chat", icon: "chat", href: "/chat" },
+  history: { name: "History", icon: "history", href: "/history" },
 } satisfies Record<string, { name: string; icon: IconName; href: string }>;
