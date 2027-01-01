@@ -33,6 +33,17 @@ To run your own copy, see [Installation](#installation-windows) or [Deployment o
 - Guests cannot read the database
 - Without `DATABASE_URL`, the app still works and saves in the browser only
 
+### Available now: Dashboard
+
+- The first page of the app, with an overview of your saved work
+- Number of test cases and checklist items, run progress and pass rate
+- Current test run board: pass rate, progress, and one colored square for each test (point at or tap a square to see the test)
+- Pass, Fail, Blocked and Not Run counts, results by group, and the first 5 failed or blocked tests
+- Test cases by type and by priority
+- Other saved work as cards: latest bug report, checklist, screenshot findings, field test data and chat questions
+- Links open each module, and guests can view the dashboard too
+- It shows the work that is saved now, not a history of earlier test runs
+
 ### Available now: Test Case Generator
 
 - Generate test cases from a requirement or user story, with an optional module name
@@ -129,7 +140,7 @@ In CSV files, values that start like a spreadsheet formula get a leading `'` for
 
 | Feature | What it will do |
 |---|---|
-| User accounts and dashboard | A separate account and overview for each user |
+| User accounts | A separate account and saved work for each user |
 | Free usage limit | Limit how much each user can use for free |
 
 ## API keys and services
@@ -344,6 +355,7 @@ Share the password only with people you trust, because they use your API limit. 
 
 ### 7. Test the live app
 
+- Check that the home page opens the Dashboard
 - Generate test cases and download the Excel file
 - Analyze a screenshot
 - Generate an AI image

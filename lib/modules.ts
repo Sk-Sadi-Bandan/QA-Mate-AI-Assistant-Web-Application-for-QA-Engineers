@@ -1,6 +1,7 @@
 import type { IconName } from "@/components/Icon";
 
 export const MODULES = {
+  dashboard: { name: "Dashboard", icon: "dashboard", href: "/dashboard" },
   testCases: { name: "Test Case Generator", icon: "testCases", href: "/test-cases" },
   bugReport: { name: "Bug Report Writer", icon: "bug", href: "/bug-report" },
   screenshot: { name: "Screenshot Analyzer", icon: "screenshot", href: "/screenshot-analyzer" },
